@@ -30,6 +30,12 @@ it their unsaved work.
 refused.** The service asks it before the translation service is paid, and
 `store` raises the same way. `None` means "go ahead".
 
+**Content of a type plone.app.multilingual cannot translate is refused, not
+skipped.** Without `plone.translatable` there is no translation group to
+link the translation to, and creating it fails after the provider was paid.
+The front ends say so in place of the languages; hiding the entries, as
+Volto does for such a type, leaves an editor guessing.
+
 **The open working copy is found without iterate's `getWorkingCopy()`.**
 That one takes the first relation, even a broken one left by a working copy
 that was deleted instead of discarded. `working_copy_of` answers `None`

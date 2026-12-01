@@ -53,7 +53,7 @@ class TranslateGet(Service):
             "translations": translations,
             "is_working_copy": baseline is not None,
             "translatable": refusal is None,
-            "manual_translatable": not storage.has_no_language,
+            "manual_translatable": not (storage.has_no_language or storage.is_untranslatable),
             "refusal": {"code": refusal.code, "message": translate(refusal.message, context=self.request)}
             if refusal is not None
             else None,

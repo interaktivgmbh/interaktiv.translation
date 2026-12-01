@@ -14,7 +14,7 @@ from interaktiv.translation.translation_id import TRANSLATED_TITLE_KEY
 from plone.app.iterate.dexterity.utils import get_relations
 from plone.app.iterate.interfaces import ICheckinCheckoutPolicy, IObjectArchiver
 from plone.app.iterate.permissions import CheckoutPermission
-from plone.app.multilingual.interfaces import ITranslationManager
+from plone.app.multilingual.interfaces import ITranslatable, ITranslationManager
 from plone.locking.interfaces import ILockable
 from zope.annotation.interfaces import IAnnotations
 from zope.component import getMultiAdapter, getUtility
@@ -60,6 +60,10 @@ SOURCE_WORKING_COPY_REFUSAL = Refusal(
     "source_working_copy", _("This content has an open working copy. Check it in or discard it, then translate.")
 )
 EXCLUDED_TYPE_REFUSAL = Refusal("excluded_type", _("This content type is not translated by machine."))
+NOT_TRANSLATABLE_REFUSAL = Refusal(
+    "not_translatable",
+    _("Content of this type cannot be translated: the content type lacks the behavior for multilingual content."),
+)
 NO_LANGUAGE_REFUSAL = Refusal(
     "no_language", _("This content has no language of its own. Give it a language, then translate.")
 )
@@ -188,6 +192,14 @@ class TranslationStorage:
         return content_language(self.content) is None
 
     @property
+    def is_untranslatable(self) -> bool:
+        # plone.app.multilingual links translations of translatable content only
+        if not self.multilingual or IPloneSiteRoot.providedBy(self.content):
+            return False
+
+        return not ITranslatable.providedBy(self.content)
+
+    @property
     def is_excluded_type(self) -> bool:
         return getattr(self.content, "portal_type", None) in settings().excluded_types
 
@@ -195,6 +207,9 @@ class TranslationStorage:
     def content_refusal(self) -> Optional[Refusal]:
         if self.is_excluded_type:
             return EXCLUDED_TYPE_REFUSAL
+
+        if self.is_untranslatable:
+            return NOT_TRANSLATABLE_REFUSAL
 
         if self.has_no_language:
             return NO_LANGUAGE_REFUSAL

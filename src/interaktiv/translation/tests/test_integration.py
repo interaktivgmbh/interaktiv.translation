@@ -926,6 +926,83 @@ class TestContentWithoutLanguage(TestCase):
         self.assertFalse(available)
 
 
+class TestContentOfAnUntranslatableType(TestCase):
+    """A type without the behavior of plone.app.multilingual cannot be linked
+    to a translation: refused before the provider is asked."""
+
+    layer = INTERAKTIV_TRANSLATION_MULTILINGUAL_FUNCTIONAL_TESTING
+
+    def setUp(self) -> None:
+        super().setUp()
+        api.content.create(container=self.portal["de"], type="Document", id="page-a", title="Titel A")
+        api.content.create(container=self.portal["de"], type="News Item", id="news-a", title="Titel A")
+        fti = api.portal.get_tool("portal_types")["Document"]
+        fti.behaviors = tuple(name for name in fti.behaviors if name != "plone.translatable")
+        _records().api_key = "test-key"
+        self.api_session = RelativeSession(self.portal.absolute_url(), test=self)
+        self.api_session.headers.update({"Accept": "application/json"})
+        self.api_session.auth = (SITE_OWNER_NAME, SITE_OWNER_PASSWORD)
+        transaction.commit()
+
+    def tearDown(self) -> None:
+        self.api_session.close()
+        super().tearDown()
+
+    def _translate(self, **body):
+        payload = {"target_language": "en"}
+        payload.update(body)
+        with mock.patch("requests.post", return_value=_deepl("Title A")) as post:
+            return self.api_session.post("/de/page-a/@translate", json=payload), post
+
+    def test_post__refuses_to_save_before_the_provider_is_called(self):
+        # setup
+        before = set(self.portal["en"].objectIds())
+
+        # do it
+        response, post = self._translate(save=True)
+
+        # postcondition
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "not_translatable")
+        post.assert_not_called()
+        transaction.begin()
+        self.assertEqual(set(self.portal["en"].objectIds()), before)
+
+    def test_post__refuses_without_save_too(self):
+        # do it
+        response, post = self._translate()
+
+        # postcondition
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "not_translatable")
+        post.assert_not_called()
+
+    def test_get__reports_it_as_not_translatable_by_machine_or_by_hand(self):
+        # do it
+        body = self.api_session.get("/de/page-a/@translate").json()
+
+        # postcondition
+        self.assertFalse(body["translatable"])
+        self.assertFalse(body["manual_translatable"])
+        self.assertEqual(body["refusal"]["code"], "not_translatable")
+        self.assertTrue(body["refusal"]["message"])
+
+    def test_get__content_of_a_translatable_type_is_translatable(self):
+        # do it
+        body = self.api_session.get("/de/news-a/@translate").json()
+
+        # postcondition
+        self.assertTrue(body["translatable"])
+        self.assertTrue(body["manual_translatable"])
+
+    def test_classic_action__is_not_offered(self):
+        # do it
+        result = self.portal["de"]["page-a"].restrictedTraverse("@@translation-available")()
+
+        # postcondition
+        self.assertFalse(result)
+
+
 class TestWorkingCopyStorage(TestCase):
     """A multilingual site with plone.app.iterate installed: an existing
     translation is checked out, not overwritten."""

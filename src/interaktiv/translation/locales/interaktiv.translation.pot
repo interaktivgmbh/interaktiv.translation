@@ -299,3 +299,7 @@ msgstr ""
 #: ../storage.py
 msgid "This content has no language of its own. Give it a language, then translate."
 msgstr ""
+
+#: ../storage.py
+msgid "Content of this type cannot be translated: the content type lacks the behavior for multilingual content."
+msgstr ""

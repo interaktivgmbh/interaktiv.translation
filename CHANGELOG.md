@@ -161,6 +161,12 @@
   the provider. Its `title` and `description` were machine translated and
   then differed from `Title` and `Description` of the same entry, and from
   the page the link leads to.
+- On a multilingual site, content of a type without the behavior of
+  plone.app.multilingual (`plone.translatable`) is not translated (409,
+  `code: not_translatable`), before the provider is called; `GET @translate`
+  answers `translatable` and `manual_translatable` false with the `refusal`.
+  Before, the provider was asked and paid, and only then plone.app.multilingual
+  failed to create the translation.
 
 ## 1.0.0a1 (2026-10-14)
 
