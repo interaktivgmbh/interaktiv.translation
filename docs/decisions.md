@@ -115,6 +115,18 @@ chosen by default, and a field whose keys mislead (structured data that
 describes the page itself, like JSON-LD) is better left out or taken over.
 `Dict` and `Object` fields stay impossible: their values are no plain JSON.
 
+**A list of texts is taken over unless a site chooses to translate it.**
+Single words without a sentence around them translate less reliably, and a
+free translation of keywords easily makes a second spelling of a keyword
+the target language already has. The mapping is the exact way and comes
+first: a field it has values for is mapped, whatever mode is chosen.
+
+**A list of texts is told by its field, not by its value** (`translator.py`,
+`extractor_of`). A list of strings in a JSON field may hold tokens.
+
+**Values of a list that share a translation are kept once.** Keywords are
+expected to be unique; the first one stays.
+
 **A JSON field taken over is copied unchanged, links included.** Whether
 its internal links should point at translations, as a reference does, is
 open; chosen to be translated, they do.

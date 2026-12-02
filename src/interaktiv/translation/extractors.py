@@ -59,6 +59,25 @@ class RichTextExtractor(FieldExtractor):
         return RichTextValue(translated[0], mimeType=value.mimeType, outputMimeType=value.outputMimeType)
 
 
+class TextListExtractor(FieldExtractor):
+    """A collection of text lines, each value a text of its own; chosen by the field, not by the value."""
+
+    COLLECTION_TYPES = (list, tuple, set, frozenset)
+
+    def handles(self, value: Any) -> bool:
+        return isinstance(value, self.COLLECTION_TYPES) and all(isinstance(item, str) for item in value)
+
+    def texts(self, value: Any, shares: Optional[List[Share]] = None) -> List[str]:
+        return [html.escape(item, quote=False) for item in value if item.strip()]
+
+    def rebuild(self, value: Any, translated: List[str], shares: Optional[List[Share]] = None) -> Any:
+        answers = iter(translated)
+        items = [html.unescape(next(answers, item)) if item.strip() else item for item in value]
+
+        # two words may share a translation: the first one stays
+        return type(value)(dict.fromkeys(items))
+
+
 class BlocksExtractor(FieldExtractor):
     COMPANION_FIELDS = ("blocks_layout",)
 

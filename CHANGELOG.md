@@ -167,6 +167,16 @@
   answers `translatable` and `manual_translatable` false with the `refusal`.
   Before, the provider was asked and paid, and only then plone.app.multilingual
   failed to create the translation.
+- JSON fields can be chosen per content type in `metadata_selection`:
+  translated like the page content (prose keys translated, internal links
+  pointed at the translation of their target) or taken over unchanged. A JSON
+  field with a list on top is read too. Nothing is chosen by default; `Dict`
+  and `Object` fields stay impossible.
+- A list of text lines (keywords, search words) can be chosen to be translated
+  per content type in `metadata_selection`: every value is translated on its
+  own, values that share a translation are kept once. Such a field is still
+  taken over by default, and the metadata mapping comes first where it has
+  values for the field.
 
 ## 1.0.0a1 (2026-10-14)
 

@@ -145,6 +145,18 @@ def is_reference(field: Any) -> bool:
     )
 
 
+def is_text_list(field: Any) -> bool:
+    """a collection of prose text lines: keywords, search words"""
+    if field is None or is_reference(field) or not schema.interfaces.ICollection.providedBy(field):
+        return False
+
+    value_type = getattr(field, "value_type", None)
+    if value_type is None or _provides(value_type, _COPIED_TEXT_LINES):
+        return False
+
+    return _provides(value_type, (schema.interfaces.ITextLine, schema.interfaces.IText))
+
+
 def holds_texts(field: Any) -> bool:
     """a text, a choice or a collection of them: used to check if mappaple"""
     if is_reference(field) or IRichText.providedBy(field):
@@ -243,6 +255,9 @@ def selectable_modes(field: Any, role: str, reason: str) -> List[str]:
         return [MODE_COPY]
     if mode_by_field_type(field) == MODE_TRANSLATE:
         return [MODE_TRANSLATE, MODE_COPY]
+    # single words translate less reliably than sentences: taken over unless chosen otherwise
+    if is_text_list(field):
+        return [MODE_COPY, MODE_TRANSLATE]
 
     return [MODE_COPY]
 

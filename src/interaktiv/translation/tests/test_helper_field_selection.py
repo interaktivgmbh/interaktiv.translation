@@ -26,6 +26,7 @@ from interaktiv.translation.helpers.field_selection import (
     ROLE_DEFAULT,
     always_first,
     classify_field,
+    is_text_list,
     mode_by_field_type,
     selectable_modes,
 )
@@ -153,6 +154,64 @@ class TestClassifyField(TestCase):
         # postcondition
         self.assertEqual((role, mode, reason), (ROLE_DEFAULT, MODE_TRANSLATE, REASON_FIELD_TYPE))
         self.assertEqual(modes, [MODE_TRANSLATE, MODE_COPY])
+
+    def test_classify__a_list_of_texts_is_taken_over_unless_chosen_to_be_translated(self):
+        # setup
+        field = _named(schema.Tuple(value_type=schema.TextLine()))
+
+        # do it
+        role, mode, reason = classify_field(field)
+        modes = selectable_modes(field, role, reason)
+
+        # postcondition
+        self.assertEqual((role, mode, reason), (ROLE_DEFAULT, MODE_COPY, REASON_FIELD_TYPE))
+        self.assertEqual(modes, [MODE_COPY, MODE_TRANSLATE])
+
+    def test_classify__a_list_of_values_that_are_no_prose_is_only_taken_over(self):
+        for value_type in (
+            schema.Choice(values=["value-a", "value-b"]),
+            schema.URI(),
+            schema.ASCIILine(),
+            schema.Int(),
+        ):
+            with self.subTest(value_type=type(value_type).__name__):
+                # setup
+                field = _named(schema.List(value_type=value_type))
+
+                # do it
+                role, _mode, reason = classify_field(field)
+                modes = selectable_modes(field, role, reason)
+
+                # postcondition
+                self.assertEqual(modes, [MODE_COPY])
+
+    def test_classify__a_copied_field_name_is_only_taken_over_though_it_lists_texts(self):
+        # setup
+        field = _named(schema.List(value_type=schema.TextLine()), COPIED_FIELDS[0])
+
+        # do it
+        role, _mode, reason = classify_field(field)
+        modes = selectable_modes(field, role, reason)
+
+        # postcondition
+        self.assertEqual(modes, [MODE_COPY])
+
+    def test_is_text_list__tells_a_list_of_texts_from_other_fields(self):
+        # do it
+        of_texts = is_text_list(schema.List(value_type=schema.TextLine()))
+        of_relations = is_text_list(
+            RelationList(value_type=RelationChoice(vocabulary="plone.app.vocabularies.Catalog"))
+        )
+        a_text = is_text_list(schema.TextLine())
+        a_json_field = is_text_list(JSONField())
+        no_field = is_text_list(None)
+
+        # postcondition
+        self.assertTrue(of_texts)
+        self.assertFalse(of_relations)
+        self.assertFalse(a_text)
+        self.assertFalse(a_json_field)
+        self.assertFalse(no_field)
 
     def test_classify__the_primary_field_always_goes_along(self):
         # do it

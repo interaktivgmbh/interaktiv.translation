@@ -1,6 +1,12 @@
 from unittest import TestCase
 
-from interaktiv.translation.extractors import BlocksExtractor, JSONListExtractor, TextExtractor, default_extractors
+from interaktiv.translation.extractors import (
+    BlocksExtractor,
+    JSONListExtractor,
+    TextExtractor,
+    TextListExtractor,
+    default_extractors,
+)
 
 SLATE_PAGE = {
     "b1": {
@@ -180,6 +186,49 @@ class TestExtractorRegistry(TestCase):
 
         # postcondition
         self.assertIsInstance(registry.for_value("Hallo"), OwnText)
+
+
+class TestTextListExtractor(TestCase):
+    def test_handles__only_a_collection_of_strings(self):
+        # do it
+        of_strings = TextListExtractor().handles(("Wort A", "Wort B"))
+        of_mappings = TextListExtractor().handles([{"title": "Titel A"}])
+        a_string = TextListExtractor().handles("Wort A")
+
+        # postcondition
+        self.assertTrue(of_strings)
+        self.assertFalse(of_mappings)
+        self.assertFalse(a_string)
+
+    def test_texts__sends_every_value_as_a_text_of_its_own(self):
+        # do it
+        texts = TextListExtractor().texts(["Wort A", " ", "A & B"])
+
+        # postcondition
+        self.assertEqual(texts, ["Wort A", "A &amp; B"])
+
+    def test_rebuild__keeps_order_and_type(self):
+        # do it
+        as_tuple = TextListExtractor().rebuild(("Wort A", "Wort B"), ["Word A", "Word B"])
+        as_list = TextListExtractor().rebuild(["Wort A", "Wort B"], ["Word A", "A &amp; B"])
+
+        # postcondition
+        self.assertEqual(as_tuple, ("Word A", "Word B"))
+        self.assertEqual(as_list, ["Word A", "A & B"])
+
+    def test_rebuild__keeps_the_first_of_values_that_share_a_translation(self):
+        # do it
+        rebuilt = TextListExtractor().rebuild(["Wort A", "Wort B", "Wort C"], ["Word A", "Word B", "Word A"])
+
+        # postcondition
+        self.assertEqual(rebuilt, ["Word A", "Word B"])
+
+    def test_registry__does_not_read_a_list_of_strings_as_texts_by_its_value(self):
+        # do it
+        extractor = default_extractors().for_value(["token-a", "token-b"])
+
+        # postcondition
+        self.assertNotIsInstance(extractor, TextListExtractor)
 
 
 class TestTextExtractor(TestCase):

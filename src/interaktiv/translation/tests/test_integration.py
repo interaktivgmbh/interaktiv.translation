@@ -607,6 +607,22 @@ class TestTranslateServiceOnAMultilingualSite(TestCase):
         self.assertTrue(translation.exclude_from_nav)
         self.assertCountEqual(response.json()["report"]["copied"], ["subjects", "exclude_from_nav"])
 
+    def test_post__translates_a_list_of_texts_chosen_to_be_translated(self):
+        # setup
+        _records().metadata_selection = {"Document": {"subjects": "translate"}}
+        self.page.setSubject(("Wert A", "Wert B"))
+        transaction.commit()
+
+        # do it
+        with mock.patch("requests.post", return_value=_deepl("Good day", "A page", "Value A", "Value B")) as post:
+            self.api_session.post("/de/page/@translate", json={"target_language": "en", "save": True})
+
+        # postcondition
+        transaction.begin()
+        translation = self.portal["en"]["good-day"]
+        self.assertEqual(tuple(translation.Subject()), ("Value A", "Value B"))
+        self.assertEqual(post.call_args.kwargs["json"]["text"][-2:], ["Wert A", "Wert B"])
+
     def test_post__carries_over_nothing_that_was_not_chosen(self):
         # setup
         self.page.setSubject(("Wert A",))

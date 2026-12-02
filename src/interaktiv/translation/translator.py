@@ -6,7 +6,13 @@ from Acquisition import aq_base
 from plone.namedfile.interfaces import INamedFile
 
 from interaktiv.translation import _, logger
-from interaktiv.translation.extractors import ExtractorRegistry, FieldExtractor, Share, default_extractors
+from interaktiv.translation.extractors import (
+    ExtractorRegistry,
+    FieldExtractor,
+    Share,
+    TextListExtractor,
+    default_extractors,
+)
 from interaktiv.translation.providers.base import PROVIDERS, TranslationError, TranslationProvider
 from interaktiv.translation.helpers.field_access import MISSING, field_value, schema_field
 from interaktiv.translation.helpers.field_selection import (
@@ -15,6 +21,7 @@ from interaktiv.translation.helpers.field_selection import (
     MODE_TRANSLATE,
     get_handled_fields,
     is_reference,
+    is_text_list,
 )
 from interaktiv.translation.helpers.links import postprocess_links, translated_targets
 from interaktiv.translation.settings import settings
@@ -74,6 +81,7 @@ class ContentTranslator:
     ) -> None:
         self.provider = translation_provider or provider()
         self.extractors = extractors or default_extractors(settings().block_text_keys)
+        self.text_list_extractor = TextListExtractor()
         self.link_report: List[Dict[str, Any]] = []
         self.metadata_report: List[Dict[str, Any]] = []
         self.copied_report: List[str] = []
@@ -96,7 +104,14 @@ class ContentTranslator:
             if field_value(content, name, MISSING) is not MISSING
         ]
 
-    def create_queue_entry(self, value: Any) -> QueueEntry:
+    def extractor_of(self, content: Any, field_id: str, value: Any) -> Optional[FieldExtractor]:
+        # a list of strings in a JSON field may hold tokens: only the field tells a list of texts
+        if is_text_list(schema_field(content, field_id)) and self.text_list_extractor.handles(value):
+            return self.text_list_extractor
+
+        return self.extractors.for_value(value)
+
+    def create_queue_entry(self, value: Any, extractor: Optional[FieldExtractor] = None) -> QueueEntry:
         data = {
             "value": value,
             "extractor": None,
@@ -104,7 +119,7 @@ class ContentTranslator:
             "shares": None,
         }
 
-        extractor = self.extractors.for_value(value)
+        extractor = extractor or self.extractors.for_value(value)
         if extractor is None:
             return data
 
@@ -203,11 +218,11 @@ class ContentTranslator:
         queue = {}
         for field_id in self.fields_of(content):
             value = field_value(content, field_id)
-            if value in (None, "", {}, []):
+            if value in (None, "", {}, [], ()):
                 continue
 
             try:
-                queue[field_id] = self.create_queue_entry(value)
+                queue[field_id] = self.create_queue_entry(value, self.extractor_of(content, field_id, value))
             except Exception as error:  # noqa: BLE001
                 logger.warning("Could not translate the field %s: %s", field_id, error)
                 continue

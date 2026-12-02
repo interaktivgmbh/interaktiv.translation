@@ -1,5 +1,7 @@
 from unittest import TestCase, mock
 
+from zope import schema
+
 from Acquisition import Implicit
 
 from plone.namedfile.file import NamedFile, NamedImage
@@ -220,6 +222,51 @@ class TestContentTranslator(TestCase):
         # postcondition
         self.assertEqual(result, {"field_a": value})
         self.assertIsNot(result["field_a"], value)
+        self.assertEqual(self.provider.calls, [])
+
+    def _with_schema(self, **fields):
+        patcher = mock.patch(
+            "interaktiv.translation.translator.schema_field",
+            side_effect=lambda content, name: fields.get(name),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_translate__translates_every_value_of_a_list_of_texts(self):
+        # setup
+        self.modes = {"field_a": "translate"}
+        self._with_schema(field_a=schema.Tuple(value_type=schema.TextLine()))
+        content = Content(field_a=("Wort A", "Wort B"))
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": ("WORT A", "WORT B")})
+        self.assertEqual(self.provider.calls[0][0], ["Wort A", "Wort B"])
+
+    def test_translate__drops_values_of_a_list_that_share_a_translation(self):
+        # setup
+        self.modes = {"field_a": "translate"}
+        self._with_schema(field_a=schema.List(value_type=schema.TextLine()))
+        content = Content(field_a=["Wort A", "wort a", "Wort B"])
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": ["WORT A", "WORT B"]})
+
+    def test_translate__leaves_a_list_of_strings_alone_where_the_field_lists_no_texts(self):
+        # setup
+        self.modes = {"field_a": "translate"}
+        content = Content(field_a=["token-a", "token-b"])
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": ["token-a", "token-b"]})
         self.assertEqual(self.provider.calls, [])
 
     def test_translate__sends_the_html_of_an_html_block_as_html(self):

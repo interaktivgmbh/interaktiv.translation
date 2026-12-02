@@ -218,7 +218,8 @@ class TestTranslationFieldsGet(TranslationFieldsTestCase):
 
         # postcondition
         self.assertEqual(page["rights"]["modes"], [MODE_TRANSLATE, MODE_COPY])
-        self.assertEqual(page["subjects"]["modes"], [MODE_COPY])
+        self.assertEqual(page["subjects"]["modes"], [MODE_COPY, MODE_TRANSLATE])
+        self.assertEqual(page["subjects"]["mode"], MODE_COPY)
         self.assertEqual(page["relatedItems"]["modes"], [MODE_COPY])
         # what always goes along has no choice
         self.assertEqual(page["title"]["modes"], [])
@@ -310,11 +311,20 @@ class TestHandledFields(TestCase):
 
     def test_handled_fields__a_mode_the_field_cannot_take_is_no_choice(self):
         # do it
-        modes = get_handled_fields("Document", {"Document": {"subjects": "translate", "rights": "mapping"}})
+        modes = get_handled_fields("Document", {"Document": {"relatedItems": "translate", "rights": "mapping"}})
 
         # postcondition
-        self.assertEqual(modes["subjects"], MODE_COPY)
+        self.assertEqual(modes["relatedItems"], MODE_COPY)
         self.assertEqual(modes["rights"], MODE_TRANSLATE)
+
+    def test_handled_fields__a_list_of_texts_is_translated_where_chosen(self):
+        # do it
+        chosen = get_handled_fields("Document", {"Document": {"subjects": "translate"}})
+        by_its_kind = get_handled_fields("Document", {"Document": ["subjects"]})
+
+        # postcondition
+        self.assertEqual(chosen["subjects"], MODE_TRANSLATE)
+        self.assertEqual(by_its_kind["subjects"], MODE_COPY)
 
     def test_handled_fields__what_always_goes_along_has_no_choice(self):
         # do it
