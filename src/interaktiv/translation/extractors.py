@@ -14,9 +14,15 @@ class Share(TypedDict):
     pairs: List[Pair]
 
 
+BLOCKS_FIELD = "blocks"
+
+
 class FieldExtractor:
     # fields that belong to translatable fields but are not translated themselves
     COMPANION_FIELDS: Tuple[str, ...] = ()
+
+    def companions(self, field_id: str) -> Tuple[str, ...]:
+        return self.COMPANION_FIELDS
 
     def handles(self, value: Any) -> bool:
         raise NotImplementedError
@@ -61,6 +67,10 @@ class BlocksExtractor(FieldExtractor):
 
     def handles(self, value: Any) -> bool:
         return isinstance(value, dict)
+
+    def companions(self, field_id: str) -> Tuple[str, ...]:
+        # another JSON field is read like blocks, but the layout belongs to the blocks alone
+        return self.COMPANION_FIELDS if field_id == BLOCKS_FIELD else ()
 
     def _get_block_handler(self, block: Dict) -> BlockHandler:
         registered = BLOCK_HANDLERS.get(block.get("@type"))
@@ -122,6 +132,22 @@ class BlocksExtractor(FieldExtractor):
         return blocks
 
 
+class JSONListExtractor(FieldExtractor):
+    """A JSON field with a list on top: read like the content of one block."""
+
+    def __init__(self, text_keys: Optional[List[str]] = None) -> None:
+        self.handler = DefaultBlockHandler(text_keys)
+
+    def handles(self, value: Any) -> bool:
+        return isinstance(value, list)
+
+    def texts(self, value: List, shares: Optional[List[Share]] = None) -> List[str]:
+        return [text for _path, text in self.handler.texts(value)]
+
+    def rebuild(self, value: List, translated: List[str], shares: Optional[List[Share]] = None) -> List:
+        return self.handler.rebuild(value, translated)
+
+
 class ExtractorRegistry:
     def __init__(self, extractors: Optional[List[FieldExtractor]] = None) -> None:
         self._extractors = list(extractors or [])
@@ -138,4 +164,6 @@ class ExtractorRegistry:
 
 
 def default_extractors(block_text_keys: Optional[List[str]] = None) -> ExtractorRegistry:
-    return ExtractorRegistry([BlocksExtractor(block_text_keys), RichTextExtractor(), TextExtractor()])
+    return ExtractorRegistry(
+        [BlocksExtractor(block_text_keys), JSONListExtractor(block_text_keys), RichTextExtractor(), TextExtractor()]
+    )

@@ -27,6 +27,7 @@ from interaktiv.translation.helpers.field_selection import (
     always_first,
     classify_field,
     mode_by_field_type,
+    selectable_modes,
 )
 
 
@@ -93,9 +94,15 @@ class TestModeByFieldType(TestCase):
                 # postcondition
                 self.assertEqual(mode, MODE_COPY)
 
+    def test_mode__translates_a_json_field(self):
+        # do it
+        mode = mode_by_field_type(JSONField())
+
+        # postcondition
+        self.assertEqual(mode, MODE_TRANSLATE)
+
     def test_mode__cannot_take_a_structure_along(self):
         for field in (
-            JSONField(),
             schema.Dict(),
             schema.Object(schema=schema.interfaces.IField),
             schema.List(value_type=schema.Dict()),
@@ -134,6 +141,18 @@ class TestClassifyField(TestCase):
 
         # postcondition
         self.assertEqual(classified, (ROLE_ALWAYS, MODE_TRANSLATE, REASON_ALWAYS))
+
+    def test_classify__another_json_field_is_a_choice_of_the_site(self):
+        # setup
+        field = _named(JSONField())
+
+        # do it
+        role, mode, reason = classify_field(field)
+        modes = selectable_modes(field, role, reason)
+
+        # postcondition
+        self.assertEqual((role, mode, reason), (ROLE_DEFAULT, MODE_TRANSLATE, REASON_FIELD_TYPE))
+        self.assertEqual(modes, [MODE_TRANSLATE, MODE_COPY])
 
     def test_classify__the_primary_field_always_goes_along(self):
         # do it

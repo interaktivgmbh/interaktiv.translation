@@ -239,7 +239,9 @@ class ITranslationSettings(Interface):
         description=_(
             "Which keys of a block hold text to translate. Only the key tells a sentence "
             "apart from a token the front end reads, so a block type of your own needs its "
-            "own keys named here, or its text stays in the source language."
+            "own keys named here, or its text stays in the source language. A JSON field "
+            "chosen to be translated is read by the same keys: where such a key holds a token "
+            "there, take the field over instead."
         ),
         value_type=schema.TextLine(),
         default=DEFAULT_BLOCK_TEXT_KEYS,

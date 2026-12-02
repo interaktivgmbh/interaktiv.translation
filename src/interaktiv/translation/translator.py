@@ -124,13 +124,15 @@ class ContentTranslator:
 
         return value
 
-    def companions_of(self, content: Any, value: Any) -> Dict[str, Any]:
+    def companions_of(self, content: Any, field_id: str, value: Any) -> Dict[str, Any]:
         extractor = self.extractors.for_value(value)
         if extractor is None:
             return {}
 
         return {
-            name: copy.deepcopy(getattr(content, name)) for name in extractor.COMPANION_FIELDS if hasattr(content, name)
+            name: copy.deepcopy(getattr(content, name))
+            for name in extractor.companions(field_id)
+            if hasattr(content, name)
         }
 
     def copied_fields(self, content: Any, target_language: str) -> Dict[str, Any]:
@@ -229,7 +231,7 @@ class ContentTranslator:
 
             result[field_id] = translated
             # only once the field itself came back
-            result.update(self.companions_of(content, entry["value"]))
+            result.update(self.companions_of(content, field_id, entry["value"]))
 
         result.update(self.copied_fields(content, target_language))
         result.update(self.mapped_metadata(content, target_language, source))

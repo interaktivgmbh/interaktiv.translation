@@ -80,6 +80,10 @@ failure is logged.
 back.** A companion on its own would describe a value that was never
 written.
 
+**The block order is a companion of the blocks alone.** Another JSON field
+is read by the same extractor, but must not write the layout of the page
+along with it.
+
 **Only values that mean the same in every language are taken over
 unchanged** (`COPYABLE_TYPES`). A reference travels too, pointed at the
 translation of its target.
@@ -103,6 +107,17 @@ translated for one.
 **A choice field with a vocabulary of its own tells its values; a named
 vocabulary is taken for texts.** A named one is looked up only with a
 context, which the listing does not have.
+
+**A JSON field is a choice of the site, read like the page content.** The
+add-on does not know what a JSON field of another package holds; only the
+prose keys tell a sentence from a token, as inside a block. So nothing is
+chosen by default, and a field whose keys mislead (structured data that
+describes the page itself, like JSON-LD) is better left out or taken over.
+`Dict` and `Object` fields stay impossible: their values are no plain JSON.
+
+**A JSON field taken over is copied unchanged, links included.** Whether
+its internal links should point at translations, as a reference does, is
+open; chosen to be translated, they do.
 
 ## Links (`helpers/links.py`)
 

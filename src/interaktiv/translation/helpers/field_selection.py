@@ -172,7 +172,10 @@ def mode_by_field_type(field: Any) -> Optional[str]:
         return MODE_COPY
     if IRichText.providedBy(field):
         return MODE_TRANSLATE
-    if _provides(field, (IJSONField, schema.interfaces.IObject, schema.interfaces.IDict)):
+    if IJSONField.providedBy(field):
+        # read like the page content: prose keys translated, internal links pointed at translations
+        return MODE_TRANSLATE
+    if _provides(field, (schema.interfaces.IObject, schema.interfaces.IDict)):
         return None
     if _provides(field, (schema.interfaces.IPassword, schema.interfaces.IBytes, schema.interfaces.IBytesLine)):
         return None

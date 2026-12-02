@@ -175,6 +175,53 @@ class TestContentTranslator(TestCase):
         self.assertEqual(result["blocks_layout"], {"items": ["b1"]})
         self.assertEqual(result["blocks"], {"b1": {"title": "HALLO"}})
 
+    def test_translate__reads_another_json_field_like_the_blocks(self):
+        # setup
+        self.modes.update({"field_a": "translate"})
+        content = Content(field_a={"items": [{"title": "Titel A", "icon": "icon-a"}]})
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": {"items": [{"title": "TITEL A", "icon": "icon-a"}]}})
+
+    def test_translate__reads_a_json_field_with_a_list_on_top(self):
+        # setup
+        self.modes.update({"field_a": "translate"})
+        content = Content(field_a=[{"title": "Titel A", "icon": "icon-a"}, {"title": "Titel B"}])
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": [{"title": "TITEL A", "icon": "icon-a"}, {"title": "TITEL B"}]})
+
+    def test_translate__another_json_field_does_not_carry_the_block_order(self):
+        # setup
+        self.modes = {"field_a": "translate"}
+        content = Content(field_a={"items": [{"title": "Titel A"}]}, blocks_layout={"items": ["block-a"]})
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": {"items": [{"title": "TITEL A"}]}})
+
+    def test_translate__takes_a_json_field_over_unchanged(self):
+        # setup
+        self.modes.update({"field_a": "copy"})
+        value = {"items": [{"title": "Titel A", "href": [{"@id": "/de/page-a"}]}]}
+        content = Content(field_a=value)
+
+        # do it
+        result = self._translator().translate(content, "EN")
+
+        # postcondition
+        self.assertEqual(result, {"field_a": value})
+        self.assertIsNot(result["field_a"], value)
+        self.assertEqual(self.provider.calls, [])
+
     def test_translate__sends_the_html_of_an_html_block_as_html(self):
         # setup
         content = Content(blocks={"block-a": {"@type": "html", "html": "<p>Text A &amp; B</p>"}})

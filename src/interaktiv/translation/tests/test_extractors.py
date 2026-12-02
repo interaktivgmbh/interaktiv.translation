@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from interaktiv.translation.extractors import BlocksExtractor, TextExtractor, default_extractors
+from interaktiv.translation.extractors import BlocksExtractor, JSONListExtractor, TextExtractor, default_extractors
 
 SLATE_PAGE = {
     "b1": {
@@ -94,8 +94,61 @@ class TestBlocksExtractor(TestCase):
         self.assertEqual(stock_texts, ["Forschung"])
         self.assertEqual(sorted(configured_texts), ["Beratung", "Forschung"])
 
+    def test_companions__the_layout_belongs_to_the_blocks_alone(self):
+        # do it
+        of_blocks = BlocksExtractor().companions("blocks")
+        of_another_field = BlocksExtractor().companions("field_a")
+
+        # postcondition
+        self.assertEqual(of_blocks, ("blocks_layout",))
+        self.assertEqual(of_another_field, ())
+
+
+class TestJSONListExtractor(TestCase):
+    def setUp(self):
+        self.extractor = JSONListExtractor(["title"])
+        self.entries = [
+            {"title": "Titel A", "icon": "icon-a", "href": [{"@id": "/de/page-a", "title": "Seite A"}]},
+            {"title": "Titel B", "icon": "icon-b"},
+        ]
+
+    def test_texts__reads_the_entries_by_the_prose_keys(self):
+        # do it
+        texts = self.extractor.texts(self.entries)
+
+        # postcondition
+        self.assertEqual(texts, ["Titel A", "Titel B"])
+
+    def test_rebuild__puts_every_answer_back_and_keeps_the_rest(self):
+        # do it
+        rebuilt = self.extractor.rebuild(self.entries, ["Title A", "Title B"])
+
+        # postcondition
+        self.assertEqual(
+            rebuilt,
+            [
+                {"title": "Title A", "icon": "icon-a", "href": [{"@id": "/de/page-a", "title": "Seite A"}]},
+                {"title": "Title B", "icon": "icon-b"},
+            ],
+        )
+        self.assertEqual(self.entries[0]["title"], "Titel A")
+
+    def test_companions__has_none(self):
+        # do it
+        companions = self.extractor.companions("field_a")
+
+        # postcondition
+        self.assertEqual(companions, ())
+
 
 class TestExtractorRegistry(TestCase):
+    def test_for_value__reads_a_list_as_the_content_of_a_json_field(self):
+        # do it
+        extractor = default_extractors().for_value([{"title": "Titel A"}])
+
+        # postcondition
+        self.assertIsInstance(extractor, JSONListExtractor)
+
     def test_for_value__reads_a_mapping_as_blocks_and_a_string_as_text(self):
         # setup
         registry = default_extractors()
