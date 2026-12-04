@@ -241,7 +241,8 @@ class ITranslationSettings(Interface):
             "apart from a token the front end reads, so a block type of your own needs its "
             "own keys named here, or its text stays in the source language. A JSON field "
             "chosen to be translated is read by the same keys: where such a key holds a token "
-            "there, take the field over instead."
+            "there, take the field over instead. Structured data of schema.org (JSON-LD) is "
+            "read by rules of its own, whatever is named here."
         ),
         value_type=schema.TextLine(),
         default=DEFAULT_BLOCK_TEXT_KEYS,

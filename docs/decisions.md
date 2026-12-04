@@ -111,8 +111,8 @@ context, which the listing does not have.
 **A JSON field is a choice of the site, read like the page content.** The
 add-on does not know what a JSON field of another package holds; only the
 prose keys tell a sentence from a token, as inside a block. So nothing is
-chosen by default, and a field whose keys mislead (structured data that
-describes the page itself, like JSON-LD) is better left out or taken over.
+chosen by default, and a field whose keys mislead is better left out or
+taken over.
 `Dict` and `Object` fields stay impossible: their values are no plain JSON.
 
 **A list of texts is taken over unless a site chooses to translate it.**
@@ -126,6 +126,23 @@ first: a field it has values for is mapped, whatever mode is chosen.
 
 **Values of a list that share a translation are kept once.** Keywords are
 expected to be unique; the first one stays.
+
+**Structured data of schema.org is read by rules of its own**
+(`extractors.py`, `JSONLDExtractor`). It is told by its content, an object
+with a `@context` of schema.org and a `@type`, or a list of them, not by the
+name of a field: the add-on does not depend on the package that stores it.
+Its keys are fixed by the vocabulary, so the prose keys of the site do not
+apply; the lists of keys and types are constants.
+
+**The `name` of structured data is a text only for the types listed**
+(`JSON_LD_NAME_TYPES`). The same key holds a question and the name of an
+organization; only the `@type` of the object around it tells them apart. A
+type that is not listed keeps its name: a proper name translated is worse
+than a title left alone.
+
+**The language named in structured data follows the translation**
+(`FieldExtractor.localized`). `inLanguage` copied from the source would call
+the translated page by the wrong language.
 
 **A JSON field taken over is copied unchanged, links included.** Whether
 its internal links should point at translations, as a reference does, is

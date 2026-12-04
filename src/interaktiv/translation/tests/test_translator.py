@@ -269,6 +269,40 @@ class TestContentTranslator(TestCase):
         self.assertEqual(result, {"field_a": ["token-a", "token-b"]})
         self.assertEqual(self.provider.calls, [])
 
+    def test_translate__reads_structured_data_by_its_own_rules_and_sets_its_language(self):
+        # setup
+        self.modes = {"field_a": "translate"}
+        content = Content(
+            field_a=[
+                {
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    "name": "Titel A",
+                    "inLanguage": "de",
+                    "publisher": {"@type": "Organization", "name": "Name A"},
+                }
+            ]
+        )
+
+        # do it
+        result = self._translator().translate(content, "en")
+
+        # postcondition
+        self.assertEqual(
+            result,
+            {
+                "field_a": [
+                    {
+                        "@context": "https://schema.org",
+                        "@type": "WebPage",
+                        "name": "TITEL A",
+                        "inLanguage": "en",
+                        "publisher": {"@type": "Organization", "name": "Name A"},
+                    }
+                ]
+            },
+        )
+
     def test_translate__sends_the_html_of_an_html_block_as_html(self):
         # setup
         content = Content(blocks={"block-a": {"@type": "html", "html": "<p>Text A &amp; B</p>"}})

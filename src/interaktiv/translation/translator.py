@@ -235,6 +235,7 @@ class ContentTranslator:
 
             if entry["extractor"] is not None and field_id in translated_texts:
                 translated = entry["extractor"].rebuild(entry["value"], translated_texts[field_id], entry["shares"])
+                translated = entry["extractor"].localized(translated, target_language)
 
             try:
                 translated = self.postprocessed_value(

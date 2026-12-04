@@ -1,10 +1,20 @@
 import copy
 import html
+import re
 from typing import Any, Dict, List, Optional, Tuple, TypedDict
 
 from plone.app.textfield.value import RichTextValue
 
-from interaktiv.translation.blocks import BLOCK_HANDLERS, BlockHandler, DefaultBlockHandler, Pair
+from interaktiv.translation.blocks import (
+    BLOCK_HANDLERS,
+    HTML,
+    PLAIN,
+    BlockHandler,
+    DefaultBlockHandler,
+    Finding,
+    Pair,
+    Path,
+)
 
 
 class Share(TypedDict):
@@ -23,6 +33,10 @@ class FieldExtractor:
 
     def companions(self, field_id: str) -> Tuple[str, ...]:
         return self.COMPANION_FIELDS
+
+    def localized(self, value: Any, target_language: str) -> Any:
+        """The rebuilt value with what names its language set to the target language."""
+        return value
 
     def handles(self, value: Any) -> bool:
         raise NotImplementedError
@@ -167,6 +181,123 @@ class JSONListExtractor(FieldExtractor):
         return self.handler.rebuild(value, translated)
 
 
+JSON_LD_CONTEXT_KEY = "@context"
+JSON_LD_TYPE_KEY = "@type"
+JSON_LD_VOCABULARY = "schema.org"
+JSON_LD_LANGUAGE_KEY = "inLanguage"
+JSON_LD_NAME_KEY = "name"
+# prose whatever the type of the object
+JSON_LD_TEXT_KEYS = (
+    "description",
+    "headline",
+    "title",
+    "text",
+    "about",
+    "jobTitle",
+    "yield",
+    "measurementTechnique",
+)
+# lists of words, or the words in one string
+JSON_LD_TEXT_LIST_KEYS = ("keywords", "mentions", "variableMeasured")
+# the types whose name is a text; the name of any other type is taken for a proper name
+JSON_LD_NAME_TYPES = (
+    "Question",
+    "HowTo",
+    "HowToStep",
+    "HowToSupply",
+    "HowToTool",
+    "WebPage",
+    "Event",
+    "Dataset",
+    "ResearchProject",
+    "Country",
+)
+MARKUP = re.compile(r"</?[a-zA-Z][^<>]*>")
+
+
+def is_json_ld(node: Any) -> bool:
+    if not isinstance(node, dict) or JSON_LD_TYPE_KEY not in node:
+        return False
+
+    context = node.get(JSON_LD_CONTEXT_KEY)
+    contexts = context if isinstance(context, list) else [context]
+
+    return any(isinstance(item, str) and JSON_LD_VOCABULARY in item for item in contexts)
+
+
+class JSONLDExtractor(FieldExtractor):
+    """Structured data of schema.org: what is prose is told by the key and the type, not by the site's keys."""
+
+    def handles(self, value: Any) -> bool:
+        if isinstance(value, list):
+            return bool(value) and all(is_json_ld(item) for item in value)
+
+        return is_json_ld(value)
+
+    @staticmethod
+    def _names_a_text(node: Dict) -> bool:
+        types = node.get(JSON_LD_TYPE_KEY)
+        types = types if isinstance(types, list) else [types]
+
+        return all(item in JSON_LD_NAME_TYPES for item in types)
+
+    @staticmethod
+    def _finding(path: Path, text: str) -> Finding:
+        return Finding(path, text, HTML if MARKUP.search(text) else PLAIN)
+
+    def _walk(self, node: Any, path: Path = ()) -> List[Finding]:
+        found: List[Finding] = []
+
+        if isinstance(node, dict):
+            for key, value in node.items():
+                here = path + (key,)
+                is_text = key in JSON_LD_TEXT_KEYS or key in JSON_LD_TEXT_LIST_KEYS
+                if isinstance(value, str):
+                    if not value.strip():
+                        continue
+                    if is_text or (key == JSON_LD_NAME_KEY and self._names_a_text(node)):
+                        found.append(self._finding(here, value))
+                elif isinstance(value, list) and key in JSON_LD_TEXT_LIST_KEYS:
+                    for index, item in enumerate(value):
+                        if isinstance(item, str) and item.strip():
+                            found.append(self._finding(here + (index,), item))
+                        else:
+                            found.extend(self._walk(item, here + (index,)))
+                else:
+                    found.extend(self._walk(value, here))
+        elif isinstance(node, list):
+            for index, item in enumerate(node):
+                found.extend(self._walk(item, path + (index,)))
+
+        return found
+
+    def texts(self, value: Any, shares: Optional[List[Share]] = None) -> List[str]:
+        return [html.escape(text, quote=False) if kind == PLAIN else text for _path, text, kind in self._walk(value)]
+
+    def rebuild(self, value: Any, translated: List[str], shares: Optional[List[Share]] = None) -> Any:
+        result = copy.deepcopy(value)
+        for (path, _text, kind), answer in zip(self._walk(value), translated):
+            node = result
+            for step in path[:-1]:
+                node = node[step]
+            node[path[-1]] = html.unescape(answer) if kind == PLAIN else answer
+
+        return result
+
+    def localized(self, value: Any, target_language: str) -> Any:
+        if isinstance(value, dict):
+            return {
+                key: target_language
+                if key == JSON_LD_LANGUAGE_KEY and isinstance(item, str)
+                else self.localized(item, target_language)
+                for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [self.localized(item, target_language) for item in value]
+
+        return value
+
+
 class ExtractorRegistry:
     def __init__(self, extractors: Optional[List[FieldExtractor]] = None) -> None:
         self._extractors = list(extractors or [])
@@ -184,5 +315,12 @@ class ExtractorRegistry:
 
 def default_extractors(block_text_keys: Optional[List[str]] = None) -> ExtractorRegistry:
     return ExtractorRegistry(
-        [BlocksExtractor(block_text_keys), JSONListExtractor(block_text_keys), RichTextExtractor(), TextExtractor()]
+        [
+            # structured data comes first: it is a mapping or a list like the others
+            JSONLDExtractor(),
+            BlocksExtractor(block_text_keys),
+            JSONListExtractor(block_text_keys),
+            RichTextExtractor(),
+            TextExtractor(),
+        ]
     )

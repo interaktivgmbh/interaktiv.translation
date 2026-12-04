@@ -177,6 +177,12 @@
   own, values that share a translation are kept once. Such a field is still
   taken over by default, and the metadata mapping comes first where it has
   values for the field.
+- Structured data of schema.org (JSON-LD) in a JSON field chosen to be
+  translated is read by rules of its own instead of the prose keys of blocks:
+  descriptive keys are translated, `name` only where the `@type` names a text
+  (a question, a how-to, a page, an event) and not a person or organization,
+  lists of keywords value by value, marked-up text as HTML, and `inLanguage`
+  is set to the target language.
 
 ## 1.0.0a1 (2026-10-14)
 
