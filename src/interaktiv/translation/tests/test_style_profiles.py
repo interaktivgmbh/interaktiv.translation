@@ -80,6 +80,7 @@ class TestDeepLStyleProfile(UnitTestCase):
         self.settings.target_variant.return_value = None
         self.settings.api_url = ""
         self.settings.style_profile_id = "profile-a"
+        self.settings.translation_context = ""
         patcher = mock.patch("interaktiv.translation.providers.deepl.settings", return_value=self.settings)
         patcher.start()
         self.addCleanup(patcher.stop)

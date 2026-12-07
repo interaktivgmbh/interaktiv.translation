@@ -84,6 +84,7 @@ class ITranslationSettings(Interface):
             "glossary_ids",
             "style_ids",
             "style_profile_id",
+            "translation_context",
         ],
     )
 
@@ -176,6 +177,20 @@ class ITranslationSettings(Interface):
             "memories of the DeepL account under one ID; DeepL applies to each text what fits its "
             "languages. With a profile named here, the glossary IDs and style rule IDs above are not sent: "
             "DeepL takes either the profile or the single IDs."
+        ),
+        default="",
+        missing_value="",
+        required=False,
+    )
+
+    translation_context = schema.Text(
+        title=_("Context for the translation"),
+        description=_(
+            "Optional: text that describes the site, its subject and its readers, written in the default "
+            "language. It is sent along with every translation and is not translated itself; DeepL uses it "
+            "to decide ambiguous words and does not count it as translated characters. Describe, do not "
+            "instruct: “Website of a research centre for energy and climate, for scientists and the "
+            "public” helps, “translate formally” does not. Instructions belong into the style rules."
         ),
         default="",
         missing_value="",

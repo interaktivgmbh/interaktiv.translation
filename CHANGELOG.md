@@ -205,6 +205,11 @@
   translation memories each bundles.
 - The upgrade step to profile version 1005 adds the record of
   `style_profile_id`.
+- Added `translation_context`: a text of the site that describes it and is
+  sent along with every DeepL translation (`context`), with a style profile
+  or with glossary and style rules. It is the first that is left out when
+  DeepL refuses a request. The upgrade step to profile version 1006 adds the
+  record.
 
 ## 1.0.0a1 (2026-10-14)
 

@@ -48,4 +48,13 @@
       handler="interaktiv.translation.upgrades.v1004_to_v1005.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Context for the translation"
+      description="Adds the setting that holds the text sent along with every translation as its context."
+      profile="interaktiv.translation:default"
+      source="1005"
+      destination="1006"
+      handler="interaktiv.translation.upgrades.v1005_to_v1006.upgrade"
+      />
+
 </configure>

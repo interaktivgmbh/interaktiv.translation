@@ -156,6 +156,13 @@ class Settings:
 
         return profile.strip() if isinstance(profile, str) else ""
 
+    @property
+    def translation_context(self) -> str:
+        """What the site tells the service of itself, to translate its texts by."""
+        context = self._get("translation_context", "")
+
+        return context.strip() if isinstance(context, str) else ""
+
     def style_id(self, target_language: str) -> Optional[str]:
         """The style rule list of a target language, whatever language is translated from."""
         styles = self._get("style_ids", {})

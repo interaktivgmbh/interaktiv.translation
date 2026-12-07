@@ -135,6 +135,7 @@ class TestDeepLProvider(TestCase):
         chosen.glossary_id.return_value = None
         chosen.style_id.return_value = None
         chosen.style_profile_id = ""
+        chosen.translation_context = ""
         provider = DeepLProvider(api_key="abc:fx")
 
         # do it

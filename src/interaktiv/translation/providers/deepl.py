@@ -25,8 +25,8 @@ STYLE_RULES_MAX_PAGES = 20
 STYLE_PROFILES_PAGE_SIZE = 100
 STYLE_PROFILES_MAX_PAGES = 10
 
-# what a translation may name of the account, in the order it is left out when DeepL refuses the request
-CUSTOMIZATIONS = ("style_profile_id", "style_id", "glossary_id")
+# what a translation may send along, in the order it is left out when DeepL refuses the request
+CUSTOMIZATIONS = ("context", "style_profile_id", "style_id", "glossary_id")
 
 MAX_TEXTS_PER_REQUEST = 50
 MAX_REQUEST_BYTES = 100_000
@@ -145,11 +145,17 @@ class DeepLProvider(TranslationProvider):
     def _customizations(source_language: Optional[str], target_language: str) -> Dict[str, str]:
         """What a translation names of the account: the style profile, or else glossary and style rules."""
         # DeepL takes a profile only without the single IDs; the profile brings its own
+        customizations: Dict[str, str] = {}
+        # what the site tells of itself goes along with either
+        context = settings().translation_context
+        if context:
+            customizations["context"] = context
+
         profile = settings().style_profile_id
         if profile:
-            return {"style_profile_id": profile}
+            customizations["style_profile_id"] = profile
+            return customizations
 
-        customizations: Dict[str, str] = {}
         # a glossary needs the source language named
         glossary = settings().glossary_id(source_language, target_language) if source_language else None
         if glossary:
@@ -173,7 +179,7 @@ class DeepLProvider(TranslationProvider):
                 logger.warning(
                     "DeepL refused the request with %s %s (%s); translating without it.",
                     refused,
-                    customizations.pop(refused),
+                    customizations.pop(refused)[:80],
                     error,
                 )
 

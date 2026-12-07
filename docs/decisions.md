@@ -296,6 +296,17 @@ and count again once the profile is removed.
 IDs: which glossary or style rules would then count is not what the editor
 of the control panel chose.
 
+**The context of a translation is one text of the site, written by its
+editors** (`translation_context`), not gathered from the page that is
+translated. It tells the service the subject and the readers of the site,
+which is what the single texts of a page lack; and what it changes can be
+traced to what was written. The title of the page as a second context was
+left for later.
+
+**The context is the first that is left out when DeepL refuses a request**
+(`CUSTOMIZATIONS`): it only helps to decide, while profile, style rules and
+glossary are what the site asked for.
+
 ## Services and the control panel
 
 **`POST @translate` switches CSRF protection off for its request.**
