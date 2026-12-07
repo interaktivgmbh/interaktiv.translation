@@ -316,3 +316,11 @@ msgstr "In welche Variante einer Sprache der Dienst übersetzt, etwa britisches 
 #: ../registry/translation.py
 msgid "Only one variant per language: ${first} and ${second} are both chosen."
 msgstr "Nur eine Variante je Sprache: ${first} und ${second} sind beide gewählt."
+
+#: ../registry/translation.py
+msgid "DeepL style rule IDs"
+msgstr "DeepL-Stilregel-IDs"
+
+#: ../registry/translation.py
+msgid "Optional, one ID per target language: a DeepL style rule list sets how the translated text is written, as the format of dates and numbers, punctuation or tone. The lists are kept in the DeepL account; here only their IDs are named. A list belongs to one language and counts whatever language is translated from."
+msgstr "Optional, eine ID je Zielsprache: Eine DeepL-Stilregel-Liste legt fest, wie der übersetzte Text geschrieben wird, etwa das Format von Datum und Zahlen, die Zeichensetzung oder den Ton. Die Listen liegen im DeepL-Konto; hier stehen nur ihre IDs. Eine Liste gehört zu einer Sprache und gilt unabhängig davon, aus welcher Sprache übersetzt wird."

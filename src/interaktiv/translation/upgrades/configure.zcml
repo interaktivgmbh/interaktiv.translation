@@ -30,4 +30,13 @@
       handler="interaktiv.translation.upgrades.v1002_to_v1003.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Style rule lists of the translation service"
+      description="Adds the setting that names the DeepL style rule list of each target language."
+      profile="interaktiv.translation:default"
+      source="1003"
+      destination="1004"
+      handler="interaktiv.translation.upgrades.v1003_to_v1004.upgrade"
+      />
+
 </configure>

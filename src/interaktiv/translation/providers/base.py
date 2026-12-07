@@ -61,6 +61,10 @@ class TranslationProvider(ABC):
         """The glossaries the service offers; none for a service without glossaries."""
         return []
 
+    def style_rules(self) -> List[Dict[str, Any]]:
+        """The style rule lists the service offers; none for a service without style rules."""
+        return []
+
     def translate_texts_by_key(
         self, texts_by_key: Dict[str, List[str]], target_language: str, source_language: Optional[str] = None
     ) -> Dict[str, List[str]]:

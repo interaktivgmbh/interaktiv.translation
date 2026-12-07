@@ -149,6 +149,18 @@ class Settings:
 
         return None
 
+    def style_id(self, target_language: str) -> Optional[str]:
+        """The style rule list of a target language, whatever language is translated from."""
+        styles = self._get("style_ids", {})
+        if not isinstance(styles, dict):
+            return None
+        target = (target_language or "").lower()
+        for language, style in styles.items():
+            if language.lower() == target and isinstance(style, str) and style.strip():
+                return style.strip()
+
+        return None
+
     @property
     def metadata_selection(self) -> Dict[str, Any]:
         selection = self._get("metadata_selection", {})

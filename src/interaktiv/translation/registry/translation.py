@@ -41,7 +41,8 @@ DEFAULT_BLOCK_TEXT_KEYS = [
 DEFAULT_BLOCK_LINK_FIELDS = ["url", "href", "preview_image", "@id"]
 DEFAULT_EXCLUDED_TYPES = []
 
-# {target_language: glossary_id}: the glossary of the direction from the site's default language
+# {target_language: id}: the glossary of the direction from the site's default language, or the style
+# rule list of the target language
 GLOSSARY_IDS_JSON_SCHEMA = json.dumps(
     {
         "type": "object",
@@ -74,7 +75,7 @@ class ITranslationSettings(Interface):
     model.fieldset(
         "provider_options",
         label=_("Translation Service"),
-        fields=["target_languages", "provider", "api_url", "api_key", "target_variants", "glossary_ids"],
+        fields=["target_languages", "provider", "api_url", "api_key", "target_variants", "glossary_ids", "style_ids"],
     )
 
     target_languages = schema.List(
@@ -138,6 +139,21 @@ class ITranslationSettings(Interface):
         ),
         schema=GLOSSARY_IDS_JSON_SCHEMA,
         widget="translation_glossary_ids",
+        default={},
+        missing_value={},
+        required=False,
+    )
+
+    style_ids = JSONField(
+        title=_("DeepL style rule IDs"),
+        description=_(
+            "Optional, one ID per target language: a DeepL style rule list sets how the translated text "
+            "is written, as the format of dates and numbers, punctuation or tone. The lists are kept "
+            "in the DeepL account; here only their IDs are named. A list belongs to one language and "
+            "counts whatever language is translated from."
+        ),
+        schema=GLOSSARY_IDS_JSON_SCHEMA,
+        widget="translation_style_ids",
         default={},
         missing_value={},
         required=False,

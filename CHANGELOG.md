@@ -189,6 +189,13 @@
   its language. Without a choice the code of the site language is sent as
   before. The upgrade step to profile version 1003 adds the record.
 - The target languages of DeepL are asked with `GET /languages?type=target`.
+- Added `style_ids`: a DeepL style rule list per target language; the
+  translation sends the list of the target language along (`style_id`), with
+  the glossary of the direction where there is one. What DeepL refuses is left
+  out one by one, the style rules first, and the translation goes on.
+- Added service `POST @translation-style-rules`: the style rule lists of the
+  account (DeepL API v3), with the settings as the form holds them.
+- The upgrade step to profile version 1004 adds the record of `style_ids`.
 
 ## 1.0.0a1 (2026-10-14)
 

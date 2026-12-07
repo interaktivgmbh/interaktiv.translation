@@ -315,3 +315,11 @@ msgstr ""
 #: ../registry/translation.py
 msgid "Only one variant per language: ${first} and ${second} are both chosen."
 msgstr ""
+
+#: ../registry/translation.py
+msgid "DeepL style rule IDs"
+msgstr ""
+
+#: ../registry/translation.py
+msgid "Optional, one ID per target language: a DeepL style rule list sets how the translated text is written, as the format of dates and numbers, punctuation or tone. The lists are kept in the DeepL account; here only their IDs are named. A list belongs to one language and counts whatever language is translated from."
+msgstr ""

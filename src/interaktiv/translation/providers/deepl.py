@@ -18,6 +18,14 @@ REQUEST_TIMEOUT = 20
 RETRY_ATTEMPTS = 4
 RETRY_BASE_SECONDS = 1.0
 
+# the style rules are kept by a later version of the API than the translation
+STYLE_RULES_API_VERSION = "v3"
+STYLE_RULES_PAGE_SIZE = 25
+STYLE_RULES_MAX_PAGES = 20
+
+# what a translation may name of the account, in the order it is left out when DeepL refuses the request
+CUSTOMIZATIONS = ("style_id", "glossary_id")
+
 MAX_TEXTS_PER_REQUEST = 50
 MAX_REQUEST_BYTES = 100_000
 
@@ -44,13 +52,21 @@ class DeepLProvider(TranslationProvider):
     def configured(self) -> bool:
         return bool(self._api_key)
 
+    def _base_url(self, version: Optional[str] = None) -> str:
+        base = self.api_url
+        # the URL names the version it ends with; another one is asked at the same host
+        if version and base.endswith("/v2"):
+            return f"{base[:-2]}{version}"
+
+        return base
+
     def _post(self, path: str, payload: Dict) -> Any:
         return self._request("post", path, payload)
 
-    def _get(self, path: str) -> Any:
-        return self._request("get", path)
+    def _get(self, path: str, version: Optional[str] = None) -> Any:
+        return self._request("get", path, version=version)
 
-    def _request(self, method: str, path: str, payload: Optional[Dict] = None) -> Any:
+    def _request(self, method: str, path: str, payload: Optional[Dict] = None, version: Optional[str] = None) -> Any:
         if not self.configured():
             raise TranslationError(
                 _("No DeepL API key is configured for this site."), status=503, code="not_configured"
@@ -70,7 +86,7 @@ class DeepLProvider(TranslationProvider):
             if method == "post":
                 arguments["json"] = payload
             try:
-                response = getattr(requests, method)(f"{self.api_url}{path}", **arguments)
+                response = getattr(requests, method)(f"{self._base_url(version)}{path}", **arguments)
             except requests.RequestException as error:
                 logger.warning("DeepL is not reachable: %s", error)
                 raise TranslationError(_("DeepL is not reachable."), code="unreachable") from error
@@ -100,8 +116,14 @@ class DeepLProvider(TranslationProvider):
         if source == self.normalise_language(target_language, source=True):
             source = ""
 
+        customizations: Dict[str, str] = {}
         # a glossary needs the source language named
         glossary = settings().glossary_id(source_language, target_language) if source else None
+        if glossary:
+            customizations["glossary_id"] = glossary
+        style = settings().style_id(target_language)
+        if style:
+            customizations["style_id"] = style
 
         result = list(texts)
         for chunk in self._chunked(sendable):
@@ -113,19 +135,8 @@ class DeepLProvider(TranslationProvider):
             }
             if source:
                 payload["source_lang"] = source
-            if glossary:
-                payload["glossary_id"] = glossary
 
-            try:
-                data = self._post("/translate", payload)
-            except TranslationError as error:
-                if not glossary or error.code != "error":
-                    raise
-                # an unknown glossary, or one of another language pair: translate without it
-                logger.warning("DeepL refused the glossary %s (%s); translating without it.", glossary, error)
-                glossary = None
-                payload = {key: value for key, value in payload.items() if key != "glossary_id"}
-                data = self._post("/translate", payload)
+            data = self._translated(payload, customizations)
             translated = [entry.get("text", "") for entry in data.get("translations", [])]
             if len(translated) != len(chunk):
                 raise TranslationError(_("DeepL answered with a different number of texts."))
@@ -134,6 +145,23 @@ class DeepLProvider(TranslationProvider):
                 result[index] = answer
 
         return result
+
+    def _translated(self, payload: Dict[str, Any], customizations: Dict[str, str]) -> Any:
+        """The answer to a translation; what DeepL refuses of the account is left out, one by one."""
+        while True:
+            try:
+                return self._post("/translate", {**payload, **customizations})
+            except TranslationError as error:
+                refused = next((name for name in CUSTOMIZATIONS if name in customizations), None)
+                if refused is None or error.code != "error":
+                    raise
+                # an unknown ID, or one of another language: translate without it, also the texts to come
+                logger.warning(
+                    "DeepL refused the request with %s %s (%s); translating without it.",
+                    refused,
+                    customizations.pop(refused),
+                    error,
+                )
 
     @staticmethod
     def _chunked(sendable: List[Tuple[int, str]]) -> List[List[Tuple[int, str]]]:
@@ -202,6 +230,28 @@ class DeepLProvider(TranslationProvider):
             for entry in data.get("glossaries", [])
             if entry.get("glossary_id")
         ]
+
+    def style_rules(self) -> List[Dict[str, Any]]:
+        # the style rule lists of the key's account, one language each; costs no characters
+        rules: List[Dict[str, Any]] = []
+        for page in range(STYLE_RULES_MAX_PAGES):
+            data = self._get(
+                f"/style_rules?page={page}&page_size={STYLE_RULES_PAGE_SIZE}", version=STYLE_RULES_API_VERSION
+            )
+            entries = data.get("style_rules", []) if isinstance(data, dict) else []
+            rules.extend(
+                {
+                    "id": entry.get("style_id"),
+                    "name": entry.get("name", ""),
+                    "language": (entry.get("language") or "").lower(),
+                }
+                for entry in entries
+                if entry.get("style_id")
+            )
+            if len(entries) < STYLE_RULES_PAGE_SIZE:
+                break
+
+        return rules
 
     def languages(self) -> List[Dict[str, str]]:
         if not self.configured():

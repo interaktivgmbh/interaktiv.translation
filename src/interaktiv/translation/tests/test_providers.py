@@ -133,6 +133,7 @@ class TestDeepLProvider(TestCase):
         chosen = mock.Mock()
         chosen.target_variant.side_effect = lambda language: "EN-GB" if language.startswith("en") else None
         chosen.glossary_id.return_value = None
+        chosen.style_id.return_value = None
         provider = DeepLProvider(api_key="abc:fx")
 
         # do it

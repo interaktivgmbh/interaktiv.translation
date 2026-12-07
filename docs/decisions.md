@@ -271,6 +271,21 @@ saved.
 constraint sits on the schema; a record written straight into the registry
 is not checked.
 
+**A style rule list is named per target language, like a glossary**
+(`style_ids`). It belongs to the language translated into and counts
+whatever language is translated from, so it does not depend on the default
+language as the glossary does.
+
+**What DeepL refuses of the account is left out one by one, the style rules
+first** (`_translated`, `CUSTOMIZATIONS`). The answer does not say which ID
+it refuses. A translation without a house style is less of a loss than one
+without the fixed terms, so the glossary is kept for the second try. What is
+left out stays out for the texts still to come.
+
+**The style rules are listed by version 3 of the API at the same host**
+(`_base_url`). The URL of the service ends with the version it translates
+with; a URL of the site's own (a proxy) is asked as it is.
+
 ## Services and the control panel
 
 **`POST @translate` switches CSRF protection off for its request.**
