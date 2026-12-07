@@ -64,6 +64,7 @@ class TestDeepLStyleRules(UnitTestCase):
         self.settings.glossary_id.return_value = None
         self.settings.target_variant.return_value = None
         self.settings.api_url = ""
+        self.settings.style_profile_id = ""
         self.settings.style_id.side_effect = lambda target: "style-a" if target == "en" else None
         patcher = mock.patch("interaktiv.translation.providers.deepl.settings", return_value=self.settings)
         patcher.start()

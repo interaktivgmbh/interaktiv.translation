@@ -39,4 +39,13 @@
       handler="interaktiv.translation.upgrades.v1003_to_v1004.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Style profile of the translation service"
+      description="Adds the setting that names the DeepL style profile of the site."
+      profile="interaktiv.translation:default"
+      source="1004"
+      destination="1005"
+      handler="interaktiv.translation.upgrades.v1004_to_v1005.upgrade"
+      />
+
 </configure>

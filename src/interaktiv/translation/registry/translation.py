@@ -75,7 +75,16 @@ class ITranslationSettings(Interface):
     model.fieldset(
         "provider_options",
         label=_("Translation Service"),
-        fields=["target_languages", "provider", "api_url", "api_key", "target_variants", "glossary_ids", "style_ids"],
+        fields=[
+            "target_languages",
+            "provider",
+            "api_url",
+            "api_key",
+            "target_variants",
+            "glossary_ids",
+            "style_ids",
+            "style_profile_id",
+        ],
     )
 
     target_languages = schema.List(
@@ -156,6 +165,20 @@ class ITranslationSettings(Interface):
         widget="translation_style_ids",
         default={},
         missing_value={},
+        required=False,
+    )
+
+    directives.widget("style_profile_id", frontendOptions={"widget": "translation_style_profile"})
+    style_profile_id = schema.TextLine(
+        title=_("DeepL style profile ID"),
+        description=_(
+            "Optional: a DeepL style profile bundles the glossaries, style rule lists and translation "
+            "memories of the DeepL account under one ID; DeepL applies to each text what fits its "
+            "languages. With a profile named here, the glossary IDs and style rule IDs above are not sent: "
+            "DeepL takes either the profile or the single IDs."
+        ),
+        default="",
+        missing_value="",
         required=False,
     )
 

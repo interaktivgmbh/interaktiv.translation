@@ -324,3 +324,11 @@ msgstr "DeepL-Stilregel-IDs"
 #: ../registry/translation.py
 msgid "Optional, one ID per target language: a DeepL style rule list sets how the translated text is written, as the format of dates and numbers, punctuation or tone. The lists are kept in the DeepL account; here only their IDs are named. A list belongs to one language and counts whatever language is translated from."
 msgstr "Optional, eine ID je Zielsprache: Eine DeepL-Stilregel-Liste legt fest, wie der übersetzte Text geschrieben wird, etwa das Format von Datum und Zahlen, die Zeichensetzung oder den Ton. Die Listen liegen im DeepL-Konto; hier stehen nur ihre IDs. Eine Liste gehört zu einer Sprache und gilt unabhängig davon, aus welcher Sprache übersetzt wird."
+
+#: ../registry/translation.py
+msgid "DeepL style profile ID"
+msgstr "DeepL-Stilprofil-ID"
+
+#: ../registry/translation.py
+msgid "Optional: a DeepL style profile bundles the glossaries, style rule lists and translation memories of the DeepL account under one ID; DeepL applies to each text what fits its languages. With a profile named here, the glossary IDs and style rule IDs above are not sent: DeepL takes either the profile or the single IDs."
+msgstr "Optional: Ein DeepL-Stilprofil bündelt Glossare, Stilregel-Listen und Translation Memories des DeepL-Kontos unter einer ID; DeepL wendet je Text an, was zu dessen Sprachen passt. Ist hier ein Profil eingetragen, werden die Glossar-IDs und Stilregel-IDs oben nicht mitgeschickt: DeepL nimmt entweder das Profil oder die einzelnen IDs."

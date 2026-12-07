@@ -95,3 +95,19 @@ class TranslationStyleRulesPost(FormProviderService):
             return self.refusal(provider, error)
 
         return {"ok": True, "provider": provider.title, "style_rules": style_rules}
+
+
+class TranslationStyleProfilesPost(FormProviderService):
+    """The style profiles of the translation service's account, to choose an ID from."""
+
+    def reply(self) -> Dict[str, Any]:
+        provider, refusal = self.form_provider()
+        if provider is None:
+            return refusal
+
+        try:
+            style_profiles = provider.style_profiles()
+        except TranslationError as error:
+            return self.refusal(provider, error)
+
+        return {"ok": True, "provider": provider.title, "style_profiles": style_profiles}

@@ -286,6 +286,16 @@ left out stays out for the texts still to come.
 (`_base_url`). The URL of the service ends with the version it translates
 with; a URL of the site's own (a proxy) is asked as it is.
 
+**A style profile takes the place of the glossary and style rule IDs, it
+is not sent with them** (`_customizations`). DeepL answers a request that
+names both with an error. The profile wins because it is the one setting
+that says "translate as the DeepL account does"; the single IDs stay stored
+and count again once the profile is removed.
+
+**A refused profile is followed by a plain translation**, not by the single
+IDs: which glossary or style rules would then count is not what the editor
+of the control panel chose.
+
 ## Services and the control panel
 
 **`POST @translate` switches CSRF protection off for its request.**

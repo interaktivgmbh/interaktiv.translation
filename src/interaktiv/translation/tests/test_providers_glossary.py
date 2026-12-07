@@ -59,6 +59,7 @@ class TestDeepLGlossary(TestCase):
         self.settings = mock.Mock()
         self.settings.glossary_id.side_effect = lambda source, target: "glossary-a" if source == "de" else None
         self.settings.style_id.return_value = None
+        self.settings.style_profile_id = ""
         self.settings.target_variant.return_value = None
         patcher = mock.patch("interaktiv.translation.providers.deepl.settings", return_value=self.settings)
         patcher.start()

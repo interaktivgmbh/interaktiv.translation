@@ -22,9 +22,11 @@ RETRY_BASE_SECONDS = 1.0
 STYLE_RULES_API_VERSION = "v3"
 STYLE_RULES_PAGE_SIZE = 25
 STYLE_RULES_MAX_PAGES = 20
+STYLE_PROFILES_PAGE_SIZE = 100
+STYLE_PROFILES_MAX_PAGES = 10
 
 # what a translation may name of the account, in the order it is left out when DeepL refuses the request
-CUSTOMIZATIONS = ("style_id", "glossary_id")
+CUSTOMIZATIONS = ("style_profile_id", "style_id", "glossary_id")
 
 MAX_TEXTS_PER_REQUEST = 50
 MAX_REQUEST_BYTES = 100_000
@@ -116,14 +118,7 @@ class DeepLProvider(TranslationProvider):
         if source == self.normalise_language(target_language, source=True):
             source = ""
 
-        customizations: Dict[str, str] = {}
-        # a glossary needs the source language named
-        glossary = settings().glossary_id(source_language, target_language) if source else None
-        if glossary:
-            customizations["glossary_id"] = glossary
-        style = settings().style_id(target_language)
-        if style:
-            customizations["style_id"] = style
+        customizations = self._customizations(source_language if source else None, target_language)
 
         result = list(texts)
         for chunk in self._chunked(sendable):
@@ -145,6 +140,25 @@ class DeepLProvider(TranslationProvider):
                 result[index] = answer
 
         return result
+
+    @staticmethod
+    def _customizations(source_language: Optional[str], target_language: str) -> Dict[str, str]:
+        """What a translation names of the account: the style profile, or else glossary and style rules."""
+        # DeepL takes a profile only without the single IDs; the profile brings its own
+        profile = settings().style_profile_id
+        if profile:
+            return {"style_profile_id": profile}
+
+        customizations: Dict[str, str] = {}
+        # a glossary needs the source language named
+        glossary = settings().glossary_id(source_language, target_language) if source_language else None
+        if glossary:
+            customizations["glossary_id"] = glossary
+        style = settings().style_id(target_language)
+        if style:
+            customizations["style_id"] = style
+
+        return customizations
 
     def _translated(self, payload: Dict[str, Any], customizations: Dict[str, str]) -> Any:
         """The answer to a translation; what DeepL refuses of the account is left out, one by one."""
@@ -252,6 +266,31 @@ class DeepLProvider(TranslationProvider):
                 break
 
         return rules
+
+    def style_profiles(self) -> List[Dict[str, Any]]:
+        # the style profiles of the key's account, with what each bundles; costs no characters
+        profiles: List[Dict[str, Any]] = []
+        for page in range(STYLE_PROFILES_MAX_PAGES):
+            data = self._get(
+                f"/style_profiles?page={page}&page_size={STYLE_PROFILES_PAGE_SIZE}", version=STYLE_RULES_API_VERSION
+            )
+            entries = data.get("style_profiles", []) if isinstance(data, dict) else []
+            profiles.extend(
+                {
+                    "id": entry.get("style_profile_id"),
+                    "name": entry.get("name", ""),
+                    "description": entry.get("description", ""),
+                    "glossaries": len(entry.get("glossary_ids") or []),
+                    "style_rules": len(entry.get("style_rule_ids") or []),
+                    "translation_memories": len(entry.get("translation_memory_ids") or []),
+                }
+                for entry in entries
+                if entry.get("style_profile_id")
+            )
+            if len(entries) < STYLE_PROFILES_PAGE_SIZE:
+                break
+
+        return profiles
 
     def languages(self) -> List[Dict[str, str]]:
         if not self.configured():

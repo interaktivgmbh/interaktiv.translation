@@ -149,6 +149,13 @@ class Settings:
 
         return None
 
+    @property
+    def style_profile_id(self) -> str:
+        """The style profile of the site; with one, glossaries and style rules are not named singly."""
+        profile = self._get("style_profile_id", "")
+
+        return profile.strip() if isinstance(profile, str) else ""
+
     def style_id(self, target_language: str) -> Optional[str]:
         """The style rule list of a target language, whatever language is translated from."""
         styles = self._get("style_ids", {})

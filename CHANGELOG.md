@@ -196,6 +196,15 @@
 - Added service `POST @translation-style-rules`: the style rule lists of the
   account (DeepL API v3), with the settings as the form holds them.
 - The upgrade step to profile version 1004 adds the record of `style_ids`.
+- Added `style_profile_id`: a DeepL style profile for the site. With one, the
+  translation sends the profile (`style_profile_id`) in place of the glossary
+  and style rule IDs; a profile DeepL refuses is left out and the translation
+  goes on without customizations.
+- Added service `POST @translation-style-profiles`: the style profiles of the
+  account (DeepL API v3), with the number of glossaries, style rule lists and
+  translation memories each bundles.
+- The upgrade step to profile version 1005 adds the record of
+  `style_profile_id`.
 
 ## 1.0.0a1 (2026-10-14)
 
