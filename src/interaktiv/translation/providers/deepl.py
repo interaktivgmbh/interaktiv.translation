@@ -107,7 +107,8 @@ class DeepLProvider(TranslationProvider):
         for chunk in self._chunked(sendable):
             payload = {
                 "text": [text for _index, text in chunk],
-                "target_lang": self.normalise_language(target_language),
+                # the variant the site chose for the language, else the code of the site language
+                "target_lang": settings().target_variant(target_language) or self.normalise_language(target_language),
                 "tag_handling": "html",
             }
             if source:
@@ -207,7 +208,7 @@ class DeepLProvider(TranslationProvider):
             return []
 
         try:
-            data = self._post("/languages", {"type": "target"})
+            data = self._get("/languages?type=target")
         except TranslationError:
             return []
 

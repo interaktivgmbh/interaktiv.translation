@@ -12,7 +12,7 @@ from interaktiv.translation.helpers.field_selection import LINK_FIELDS
 from interaktiv.translation.registry.translation import ITranslationSettings
 from interaktiv.translation.settings import Settings
 from interaktiv.translation.testing import INTERAKTIV_TRANSLATION_INTEGRATION_TESTING, TestCase
-from interaktiv.translation.upgrades import v1000_to_v1001, v1001_to_v1002
+from interaktiv.translation.upgrades import v1000_to_v1001, v1001_to_v1002, v1002_to_v1003
 from interaktiv.translation.upgrades.v1000_to_v1001 import (
     MAPPING_RECORD,
     REMOVED_RECORDS,
@@ -286,3 +286,41 @@ class TestUpgradeV1001ToV1002(TestCase):
 
         # postcondition
         self.assertEqual(self.registry[SELECTION_RECORD], selection)
+
+
+class TestUpgradeV1002ToV1003(TestCase):
+    layer = INTERAKTIV_TRANSLATION_INTEGRATION_TESTING
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.registry = getUtility(IRegistry)
+        self.record = f"{ITranslationSettings.__identifier__}.target_variants"
+
+    def test_upgrade__is_registered_for_the_profile(self):
+        # do it
+        steps = api.portal.get_tool("portal_setup").listUpgrades("interaktiv.translation:default", show_old=True)
+
+        # postcondition
+        self.assertIn(("1002", "1003"), [(step["ssource"], step["sdest"]) for step in steps])
+
+    def test_upgrade__adds_the_record_of_the_language_variants(self):
+        # setup
+        del self.registry.records[self.record]
+
+        # do it
+        v1002_to_v1003.upgrade(None)
+
+        # postcondition
+        self.assertEqual(self.registry[self.record], [])
+
+    def test_upgrade__keeps_what_is_stored(self):
+        # setup
+        key = f"{ITranslationSettings.__identifier__}.glossary_ids"
+        self.registry[key] = {"en": "glossary-a"}
+        del self.registry.records[self.record]
+
+        # do it
+        v1002_to_v1003.upgrade(None)
+
+        # postcondition
+        self.assertEqual(self.registry[key], {"en": "glossary-a"})

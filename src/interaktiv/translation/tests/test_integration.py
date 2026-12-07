@@ -1584,6 +1584,56 @@ class TestControlPanels(TestCase):
         tokens = [entry["token"] for entry in response.json()["data"]["target_languages"]]
         self.assertEqual(tokens, ["language_unknown"])
 
+    def _offered_variants(self):
+        from interaktiv.translation.vocabularies import translation as vocabularies
+
+        provider = mock.Mock()
+        provider.languages.return_value = [
+            {"code": "EN-GB", "title": "English (British)"},
+            {"code": "EN-US", "title": "English (American)"},
+        ]
+        vocabularies._variants_cache.clear()
+        self.addCleanup(vocabularies._variants_cache.clear)
+
+        return mock.patch.object(vocabularies.PROVIDERS, "get", return_value=mock.Mock(return_value=provider))
+
+    def test_patch__accepts_a_language_variant_the_service_offers(self):
+        # do it
+        with self._offered_variants():
+            response = self.api_session.patch("/@controlpanels/translation", json={"target_variants": ["EN-GB"]})
+            read_back = self.api_session.get("/@controlpanels/translation")
+
+        # postcondition
+        self.assertEqual(response.status_code, 204)
+        transaction.begin()
+        self.assertEqual(_records().target_variants, ["EN-GB"])
+        self.assertEqual(
+            read_back.json()["data"]["target_variants"], [{"token": "EN-GB", "title": "English (British)"}]
+        )
+
+    def test_patch__refuses_two_variants_of_one_language(self):
+        # do it
+        with self._offered_variants():
+            response = self.api_session.patch(
+                "/@controlpanels/translation", json={"target_variants": ["EN-GB", "EN-US"]}
+            )
+
+        # postcondition
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Only one variant per language", response.text)
+        transaction.begin()
+        self.assertFalse(_records().target_variants)
+
+    def test_patch__refuses_a_variant_the_service_does_not_offer(self):
+        # do it
+        with self._offered_variants():
+            response = self.api_session.patch("/@controlpanels/translation", json={"target_variants": ["EN-AU"]})
+
+        # postcondition
+        self.assertEqual(response.status_code, 400)
+        transaction.begin()
+        self.assertFalse(_records().target_variants)
+
     def test_patch__accepts_a_type_the_site_has(self):
         # do it
         response = self.api_session.patch("/@controlpanels/translation", json={"excluded_types": ["Image"]})

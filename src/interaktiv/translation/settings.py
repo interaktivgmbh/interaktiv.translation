@@ -20,6 +20,7 @@ from interaktiv.translation.registry.translation import (
     DEFAULT_BLOCK_TEXT_KEYS,
     DEFAULT_EXCLUDED_TYPES,
     ITranslationSettings,
+    base_language,
 )
 
 
@@ -118,6 +119,19 @@ class Settings:
             copied=tuple(self.copied_fields),
             links=tuple(self.link_fields),
         )
+
+    @property
+    def target_variants(self) -> List[str]:
+        return [variant for variant in self._get("target_variants", []) if isinstance(variant, str)]
+
+    def target_variant(self, target_language: str) -> Optional[str]:
+        """The variant chosen for the language of a target language: en, en-au and en-gb share one."""
+        base = base_language(target_language)
+        for variant in self.target_variants:
+            if base and base_language(variant) == base:
+                return variant
+
+        return None
 
     def glossary_id(self, source_language: Optional[str], target_language: str) -> Optional[str]:
         """The glossary of a direction: only from the site's default language, as the control panel offers it."""

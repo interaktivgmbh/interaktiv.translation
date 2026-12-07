@@ -128,6 +128,27 @@ class TestDeepLProvider(TestCase):
         self.assertEqual(caught.exception.status, 503)
         post.assert_not_called()
 
+    def test_translate__sends_the_variant_the_site_chose_for_the_language(self):
+        # setup
+        chosen = mock.Mock()
+        chosen.target_variant.side_effect = lambda language: "EN-GB" if language.startswith("en") else None
+        chosen.glossary_id.return_value = None
+        provider = DeepLProvider(api_key="abc:fx")
+
+        # do it
+        with mock.patch("interaktiv.translation.providers.deepl.settings", return_value=chosen):
+            with mock.patch(
+                "requests.post",
+                return_value=_response(payload={"translations": [{"text": "Text A"}]}),
+            ) as post:
+                provider.translate(["Text A"], "en", "de")
+                provider.translate(["Text A"], "en-au", "de")
+                provider.translate(["Text A"], "fr", "de")
+
+        # postcondition
+        targets = [call.kwargs["json"]["target_lang"] for call in post.call_args_list]
+        self.assertEqual(targets, ["EN-GB", "EN-GB", "FR"])
+
     def test_translate__sends_html_handling_and_the_normalised_language(self):
         # setup
         provider = DeepLProvider(api_key="abc:fx")
@@ -324,7 +345,7 @@ class TestDeepLProvider(TestCase):
         import requests
 
         # do it
-        with mock.patch("requests.post", side_effect=requests.ConnectionError("no route")):
+        with mock.patch("requests.get", side_effect=requests.ConnectionError("no route")):
             languages = DeepLProvider(api_key="abc").languages()
 
         # postcondition
@@ -332,23 +353,24 @@ class TestDeepLProvider(TestCase):
 
     def test_languages__asks_only_when_there_is_a_key(self):
         # do it
-        with mock.patch("requests.post") as post:
+        with mock.patch("requests.get") as get:
             languages = DeepLProvider(api_key="").languages()
 
         # postcondition
         self.assertEqual(languages, [])
-        post.assert_not_called()
+        get.assert_not_called()
 
     def test_languages__reads_the_codes_and_names_deepl_offers(self):
         # do it
         with mock.patch(
-            "requests.post",
+            "requests.get",
             return_value=_response(payload=[{"language": "EN-GB", "name": "English (British)"}]),
-        ):
+        ) as get:
             languages = DeepLProvider(api_key="abc").languages()
 
         # postcondition
         self.assertEqual(languages, [{"code": "EN-GB", "title": "English (British)"}])
+        self.assertTrue(get.call_args.args[0].endswith("/languages?type=target"))
 
 
 class TestMockProvider(TestCase):

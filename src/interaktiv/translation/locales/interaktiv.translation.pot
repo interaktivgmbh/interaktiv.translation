@@ -303,3 +303,15 @@ msgstr ""
 #: ../storage.py
 msgid "Content of this type cannot be translated: the content type lacks the behavior for multilingual content."
 msgstr ""
+
+#: ../registry/translation.py
+msgid "Language variants"
+msgstr ""
+
+#: ../registry/translation.py
+msgid "Which variant of a language the service translates into, as British or American English. Offered is what the service names for the stored key. A variant chosen here counts for every site language of its language (en, en-au); without one, the code of the site language is sent as it is. At most one variant per language."
+msgstr ""
+
+#: ../registry/translation.py
+msgid "Only one variant per language: ${first} and ${second} are both chosen."
+msgstr ""

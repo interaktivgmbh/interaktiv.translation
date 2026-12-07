@@ -304,3 +304,15 @@ msgstr "Dieser Inhalt hat keine eigene Sprache. Erst eine Sprache zuweisen, dann
 #: ../storage.py
 msgid "Content of this type cannot be translated: the content type lacks the behavior for multilingual content."
 msgstr "Inhalte dieses Typs lassen sich nicht übersetzen: Dem Inhaltstyp fehlt das Verhalten für mehrsprachige Inhalte."
+
+#: ../registry/translation.py
+msgid "Language variants"
+msgstr "Sprachvarianten"
+
+#: ../registry/translation.py
+msgid "Which variant of a language the service translates into, as British or American English. Offered is what the service names for the stored key. A variant chosen here counts for every site language of its language (en, en-au); without one, the code of the site language is sent as it is. At most one variant per language."
+msgstr "In welche Variante einer Sprache der Dienst übersetzt, etwa britisches oder amerikanisches Englisch. Angeboten wird, was der Dienst für den hinterlegten Schlüssel nennt. Eine hier gewählte Variante gilt für jede Sprache der Site, die zu ihrer Sprache gehört (en, en-au); ohne Auswahl wird der Sprachcode der Site unverändert gesendet. Höchstens eine Variante je Sprache."
+
+#: ../registry/translation.py
+msgid "Only one variant per language: ${first} and ${second} are both chosen."
+msgstr "Nur eine Variante je Sprache: ${first} und ${second} sind beide gewählt."

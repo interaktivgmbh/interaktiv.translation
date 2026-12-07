@@ -21,4 +21,13 @@
       handler="interaktiv.translation.upgrades.v1001_to_v1002.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Language variants of the translation service"
+      description="Adds the setting that names which variant of a language the service translates into."
+      profile="interaktiv.translation:default"
+      source="1002"
+      destination="1003"
+      handler="interaktiv.translation.upgrades.v1002_to_v1003.upgrade"
+      />
+
 </configure>

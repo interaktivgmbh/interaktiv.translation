@@ -24,4 +24,10 @@
             name="interaktiv.translation.SiteLanguages"
     />
 
+    <utility
+            factory=".translation.TargetVariantsVocabularyFactory"
+            provides="zope.schema.interfaces.IVocabularyFactory"
+            name="interaktiv.translation.TargetVariants"
+    />
+
 </configure>

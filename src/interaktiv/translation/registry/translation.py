@@ -1,10 +1,13 @@
 import json
+from typing import Dict, List, Optional
 
 from plone.autoform import directives
 from plone.schema import JSONField
 from plone.supermodel import model
 from zope import schema
-from zope.interface import Interface
+from zope.globalrequest import getRequest
+from zope.i18n import translate
+from zope.interface import Interface, Invalid
 
 from interaktiv.translation import _
 from interaktiv.translation.helpers.field_selection import (
@@ -48,11 +51,30 @@ GLOSSARY_IDS_JSON_SCHEMA = json.dumps(
 )
 
 
+def base_language(code: str) -> str:
+    return (code or "").replace("_", "-").split("-")[0].lower()
+
+
+def validate_target_variants(value: Optional[List[str]]) -> bool:
+    chosen: Dict[str, str] = {}
+    for variant in value or []:
+        base = base_language(variant)
+        if base in chosen:
+            problem = _(
+                "Only one variant per language: ${first} and ${second} are both chosen.",
+                mapping={"first": chosen[base], "second": variant},
+            )
+            raise Invalid(translate(problem, context=getRequest()))
+        chosen[base] = variant
+
+    return True
+
+
 class ITranslationSettings(Interface):
     model.fieldset(
         "provider_options",
         label=_("Translation Service"),
-        fields=["target_languages", "provider", "api_url", "api_key", "glossary_ids"],
+        fields=["target_languages", "provider", "api_url", "api_key", "target_variants", "glossary_ids"],
     )
 
     target_languages = schema.List(
@@ -88,6 +110,21 @@ class ITranslationSettings(Interface):
         description=_(
             "Found in the DeepL account under “Account → API keys”. Stored encrypted and only used on the server."
         ),
+        required=False,
+    )
+
+    target_variants = schema.List(
+        title=_("Language variants"),
+        description=_(
+            "Which variant of a language the service translates into, as British or American "
+            "English. Offered is what the service names for the stored key. A variant chosen "
+            "here counts for every site language of its language (en, en-au); without one, "
+            "the code of the site language is sent as it is. At most one variant per language."
+        ),
+        value_type=schema.Choice(vocabulary="interaktiv.translation.TargetVariants"),
+        default=[],
+        missing_value=[],
+        constraint=validate_target_variants,
         required=False,
     )
 
