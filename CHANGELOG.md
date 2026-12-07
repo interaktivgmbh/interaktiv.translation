@@ -183,6 +183,12 @@
   (a question, a how-to, a page, an event) and not a person or organization,
   lists of keywords value by value, marked-up text as HTML, and `inLanguage`
   is set to the target language.
+- Added `target_variants`: which variant of a language DeepL translates into
+  (British or American English). The choice is what DeepL names as target
+  languages for the stored key; a variant counts for every site language of
+  its language. Without a choice the code of the site language is sent as
+  before. The upgrade step to profile version 1003 adds the record.
+- The target languages of DeepL are asked with `GET /languages?type=target`.
 
 ## 1.0.0a1 (2026-10-14)
 

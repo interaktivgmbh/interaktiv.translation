@@ -252,6 +252,25 @@ translation goes on without it.
 **The texts are sent in chunks within the payload limits.** A single text
 larger than the size limit raises and ends the run.
 
+**The variant of a target language is a choice of the site**
+(`target_variants`). Plone knows more variants of a language than the
+service (en-au, en-ca), and a site language without one (en) leaves the
+variant to the service. A chosen variant counts for every site language of
+its language, so a variant the service does not know is mapped too. Without
+a choice the code of the site language is sent as it always was. The
+glossary stays with the site language.
+
+**The variants offered are what the service names for the stored key**
+(`vocabularies/translation.py`, `offered_variants`), not a list of the
+add-on's: a variant the service adds shows up by itself. The answer is kept
+for ten minutes, an empty one not at all. What is stored stays in the
+vocabulary while the service cannot be asked, so the settings can still be
+saved.
+
+**One variant per language is checked when the control panel is saved.** The
+constraint sits on the schema; a record written straight into the registry
+is not checked.
+
 ## Services and the control panel
 
 **`POST @translate` switches CSRF protection off for its request.**
