@@ -139,13 +139,24 @@ class Settings:
         if not source_language or not default or source_language.lower() != default.lower():
             return None
 
-        glossaries = self._get("glossary_ids", {})
-        if not isinstance(glossaries, dict):
+        return self._id_of_target("glossary_ids", target_language)
+
+    def translation_memory_id(self, source_language: Optional[str], target_language: str) -> Optional[str]:
+        """The translation memory of a direction: only from the site's default language, as a glossary."""
+        default = self.default_source_language
+        if not source_language or not default or source_language.lower() != default.lower():
             return None
-        target = target_language.lower()
-        for language, glossary in glossaries.items():
-            if language.lower() == target and isinstance(glossary, str) and glossary.strip():
-                return glossary.strip()
+
+        return self._id_of_target("translation_memory_ids", target_language)
+
+    def _id_of_target(self, record: str, target_language: str) -> Optional[str]:
+        ids = self._get(record, {})
+        if not isinstance(ids, dict):
+            return None
+        target = (target_language or "").lower()
+        for language, value in ids.items():
+            if language.lower() == target and isinstance(value, str) and value.strip():
+                return value.strip()
 
         return None
 

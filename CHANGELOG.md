@@ -220,6 +220,15 @@
   the front end stores an emptied text field as null, and both fields took
   only an empty text for no value. The upgrade step to profile version 1007
   renews their records; what is stored is kept.
+- Added `translation_memory_ids`: a DeepL translation memory per direction
+  from the default language; the translation sends it along
+  (`translation_memory_id`) with glossary, style rules and context, and
+  leaves it out when DeepL refuses it. A style profile takes its place as it
+  does for the other single IDs. The matching threshold is left to DeepL.
+- Added service `POST @translation-memories`: the translation memories of the
+  account (DeepL API v3) with their languages and number of segments.
+- The upgrade step to profile version 1008 adds the record of
+  `translation_memory_ids`.
 
 ## 1.0.0a1 (2026-10-14)
 

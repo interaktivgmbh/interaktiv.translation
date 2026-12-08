@@ -83,6 +83,7 @@ class ITranslationSettings(Interface):
             "target_variants",
             "glossary_ids",
             "style_ids",
+            "translation_memory_ids",
             "style_profile_id",
             "translation_context",
         ],
@@ -167,6 +168,21 @@ class ITranslationSettings(Interface):
         ),
         schema=GLOSSARY_IDS_JSON_SCHEMA,
         widget="translation_style_ids",
+        default={},
+        missing_value={},
+        required=False,
+    )
+
+    translation_memory_ids = JSONField(
+        title=_("DeepL translation memory IDs"),
+        description=_(
+            "Optional, one ID per direction: a DeepL translation memory holds sentences that were translated "
+            "and approved before, from one language into one or several others; DeepL takes them over for "
+            "the same or a similar sentence. The translation memories are kept in the DeepL account; here "
+            "only their IDs are named."
+        ),
+        schema=GLOSSARY_IDS_JSON_SCHEMA,
+        widget="translation_memory_ids",
         default={},
         missing_value={},
         required=False,

@@ -97,6 +97,22 @@ class TranslationStyleRulesPost(FormProviderService):
         return {"ok": True, "provider": provider.title, "style_rules": style_rules}
 
 
+class TranslationMemoriesPost(FormProviderService):
+    """The translation memories of the translation service's account, to choose their IDs from."""
+
+    def reply(self) -> Dict[str, Any]:
+        provider, refusal = self.form_provider()
+        if provider is None:
+            return refusal
+
+        try:
+            translation_memories = provider.translation_memories()
+        except TranslationError as error:
+            return self.refusal(provider, error)
+
+        return {"ok": True, "provider": provider.title, "translation_memories": translation_memories}
+
+
 class TranslationStyleProfilesPost(FormProviderService):
     """The style profiles of the translation service's account, to choose an ID from."""
 

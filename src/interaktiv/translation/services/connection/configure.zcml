@@ -49,4 +49,13 @@
             layer="interaktiv.translation.interfaces.IInteraktivTranslationBrowserLayer"
     />
 
+    <plone:service
+            method="POST"
+            factory=".post.TranslationMemoriesPost"
+            for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+            permission="cmf.ManagePortal"
+            name="@translation-memories"
+            layer="interaktiv.translation.interfaces.IInteraktivTranslationBrowserLayer"
+    />
+
 </configure>

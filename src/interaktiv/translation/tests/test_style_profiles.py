@@ -76,6 +76,7 @@ class TestDeepLStyleProfile(UnitTestCase):
     def setUp(self):
         self.settings = mock.Mock()
         self.settings.glossary_id.return_value = "glossary-a"
+        self.settings.translation_memory_id.return_value = "memory-a"
         self.settings.style_id.return_value = "style-a"
         self.settings.target_variant.return_value = None
         self.settings.api_url = ""
@@ -95,6 +96,7 @@ class TestDeepLStyleProfile(UnitTestCase):
         self.assertEqual(payload["style_profile_id"], "profile-a")
         self.assertNotIn("glossary_id", payload)
         self.assertNotIn("style_id", payload)
+        self.assertNotIn("translation_memory_id", payload)
 
     def test_translate__sends_glossary_and_style_rules_without_a_profile(self):
         # setup
@@ -108,6 +110,7 @@ class TestDeepLStyleProfile(UnitTestCase):
         payload = post.call_args.kwargs["json"]
         self.assertNotIn("style_profile_id", payload)
         self.assertEqual((payload["glossary_id"], payload["style_id"]), ("glossary-a", "style-a"))
+        self.assertEqual(payload["translation_memory_id"], "memory-a")
 
     def test_translate__goes_on_plain_without_a_profile_deepl_refuses(self):
         # setup

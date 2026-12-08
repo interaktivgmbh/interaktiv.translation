@@ -340,3 +340,11 @@ msgstr "Kontext für die Übersetzung"
 #: ../registry/translation.py
 msgid "Optional: text that describes the site, its subject and its readers, written in the default language. It is sent along with every translation and is not translated itself; DeepL uses it to decide ambiguous words and does not count it as translated characters. Describe, do not instruct: “Website of a research centre for energy and climate, for scientists and the public” helps, “translate formally” does not. Instructions belong into the style rules."
 msgstr "Optional: Text, der die Website, ihr Thema und ihre Leser beschreibt, geschrieben in der Standardsprache. Er wird bei jeder Übersetzung mitgeschickt und selbst nicht übersetzt; DeepL entscheidet damit mehrdeutige Wörter und rechnet ihn nicht als übersetzte Zeichen ab. Beschreiben, nicht anweisen: „Website eines Forschungszentrums für Energie und Klima, für Wissenschaftler und die Öffentlichkeit“ hilft, „übersetze förmlich“ nicht. Anweisungen gehören in die Stilregeln."
+
+#: ../registry/translation.py
+msgid "DeepL translation memory IDs"
+msgstr "DeepL-Translation-Memory-IDs"
+
+#: ../registry/translation.py
+msgid "Optional, one ID per direction: a DeepL translation memory holds sentences that were translated and approved before, from one language into one or several others; DeepL takes them over for the same or a similar sentence. The translation memories are kept in the DeepL account; here only their IDs are named."
+msgstr "Optional, eine ID je Richtung: Ein DeepL-Translation-Memory enthält Sätze, die bereits übersetzt und freigegeben wurden, aus einer Sprache in eine oder mehrere andere; DeepL übernimmt sie für denselben oder einen ähnlichen Satz. Die Translation Memories liegen im DeepL-Konto; hier stehen nur ihre IDs."

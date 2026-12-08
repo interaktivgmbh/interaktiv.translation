@@ -62,6 +62,7 @@ class TestDeepLStyleRules(UnitTestCase):
     def setUp(self):
         self.settings = mock.Mock()
         self.settings.glossary_id.return_value = None
+        self.settings.translation_memory_id.return_value = None
         self.settings.target_variant.return_value = None
         self.settings.api_url = ""
         self.settings.style_profile_id = ""

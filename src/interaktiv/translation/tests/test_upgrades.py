@@ -20,6 +20,7 @@ from interaktiv.translation.upgrades import (
     v1004_to_v1005,
     v1005_to_v1006,
     v1006_to_v1007,
+    v1007_to_v1008,
 )
 from interaktiv.translation.upgrades.v1000_to_v1001 import (
     MAPPING_RECORD,
@@ -492,3 +493,41 @@ class TestUpgradeV1006ToV1007(TestCase):
         # postcondition
         self.assertIsNone(self.registry[self.profile])
         self.assertIsNone(self.registry[self.context])
+
+
+class TestUpgradeV1007ToV1008(TestCase):
+    layer = INTERAKTIV_TRANSLATION_INTEGRATION_TESTING
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.registry = getUtility(IRegistry)
+        self.record = f"{ITranslationSettings.__identifier__}.translation_memory_ids"
+
+    def test_upgrade__is_registered_for_the_profile(self):
+        # do it
+        steps = api.portal.get_tool("portal_setup").listUpgrades("interaktiv.translation:default", show_old=True)
+
+        # postcondition
+        self.assertIn(("1007", "1008"), [(step["ssource"], step["sdest"]) for step in steps])
+
+    def test_upgrade__adds_the_record_of_the_translation_memory_ids(self):
+        # setup
+        del self.registry.records[self.record]
+
+        # do it
+        v1007_to_v1008.upgrade(None)
+
+        # postcondition
+        self.assertEqual(self.registry[self.record], {})
+
+    def test_upgrade__keeps_what_is_stored(self):
+        # setup
+        key = f"{ITranslationSettings.__identifier__}.translation_context"
+        self.registry[key] = "Context A"
+        del self.registry.records[self.record]
+
+        # do it
+        v1007_to_v1008.upgrade(None)
+
+        # postcondition
+        self.assertEqual(self.registry[key], "Context A")

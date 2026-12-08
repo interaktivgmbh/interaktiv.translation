@@ -65,6 +65,10 @@ class TranslationProvider(ABC):
         """The style rule lists the service offers; none for a service without style rules."""
         return []
 
+    def translation_memories(self) -> List[Dict[str, Any]]:
+        """The translation memories the service offers; none for a service without them."""
+        return []
+
     def style_profiles(self) -> List[Dict[str, Any]]:
         """The style profiles the service offers; none for a service without style profiles."""
         return []

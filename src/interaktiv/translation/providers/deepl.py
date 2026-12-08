@@ -24,9 +24,11 @@ STYLE_RULES_PAGE_SIZE = 25
 STYLE_RULES_MAX_PAGES = 20
 STYLE_PROFILES_PAGE_SIZE = 100
 STYLE_PROFILES_MAX_PAGES = 10
+TRANSLATION_MEMORIES_PAGE_SIZE = 100
+TRANSLATION_MEMORIES_MAX_PAGES = 10
 
 # what a translation may send along, in the order it is left out when DeepL refuses the request
-CUSTOMIZATIONS = ("context", "style_profile_id", "style_id", "glossary_id")
+CUSTOMIZATIONS = ("context", "style_profile_id", "style_id", "translation_memory_id", "glossary_id")
 
 MAX_TEXTS_PER_REQUEST = 50
 MAX_REQUEST_BYTES = 100_000
@@ -163,6 +165,10 @@ class DeepLProvider(TranslationProvider):
         style = settings().style_id(target_language)
         if style:
             customizations["style_id"] = style
+        # a translation memory is of one source language, as a glossary
+        memory = settings().translation_memory_id(source_language, target_language) if source_language else None
+        if memory:
+            customizations["translation_memory_id"] = memory
 
         return customizations
 
@@ -272,6 +278,31 @@ class DeepLProvider(TranslationProvider):
                 break
 
         return rules
+
+    def translation_memories(self) -> List[Dict[str, Any]]:
+        # the translation memories of the key's account, one source language each; costs no characters
+        memories: List[Dict[str, Any]] = []
+        for page in range(TRANSLATION_MEMORIES_MAX_PAGES):
+            data = self._get(
+                f"/translation_memories?page={page}&page_size={TRANSLATION_MEMORIES_PAGE_SIZE}",
+                version=STYLE_RULES_API_VERSION,
+            )
+            entries = data.get("translation_memories", []) if isinstance(data, dict) else []
+            memories.extend(
+                {
+                    "id": entry.get("translation_memory_id"),
+                    "name": entry.get("name", ""),
+                    "source": (entry.get("source_language") or "").lower(),
+                    "targets": [target.lower() for target in entry.get("target_languages") or []],
+                    "segments": entry.get("segment_count"),
+                }
+                for entry in entries
+                if entry.get("translation_memory_id")
+            )
+            if len(entries) < TRANSLATION_MEMORIES_PAGE_SIZE:
+                break
+
+        return memories
 
     def style_profiles(self) -> List[Dict[str, Any]]:
         # the style profiles of the key's account, with what each bundles; costs no characters

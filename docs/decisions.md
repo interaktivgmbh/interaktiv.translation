@@ -307,6 +307,13 @@ left for later.
 (`CUSTOMIZATIONS`): it only helps to decide, while profile, style rules and
 glossary are what the site asked for.
 
+**A translation memory is named per direction from the default language,
+as a glossary** (`translation_memory_ids`): it is of one source language,
+and DeepL refuses one that does not cover the language pair. It is offered
+singly beside the style profile so that every customization of DeepL can be
+chosen the same way. The matching threshold is not a setting: DeepL's
+default counts, and its documentation is not of one mind about the range.
+
 ## Services and the control panel
 
 **The choices of several name a widget of their own that drops the focus**

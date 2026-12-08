@@ -66,4 +66,13 @@
       handler="interaktiv.translation.upgrades.v1006_to_v1007.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Translation memories of the translation service"
+      description="Adds the setting that names the DeepL translation memory of each direction."
+      profile="interaktiv.translation:default"
+      source="1007"
+      destination="1008"
+      handler="interaktiv.translation.upgrades.v1007_to_v1008.upgrade"
+      />
+
 </configure>
