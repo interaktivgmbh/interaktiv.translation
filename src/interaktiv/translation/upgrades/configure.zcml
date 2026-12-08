@@ -57,4 +57,13 @@
       handler="interaktiv.translation.upgrades.v1005_to_v1006.upgrade"
       />
 
+  <genericsetup:upgradeStep
+      title="Empty style profile ID and context"
+      description="Lets the control panel store the style profile ID and the context for the translation empty."
+      profile="interaktiv.translation:default"
+      source="1006"
+      destination="1007"
+      handler="interaktiv.translation.upgrades.v1006_to_v1007.upgrade"
+      />
+
 </configure>

@@ -19,6 +19,7 @@ from interaktiv.translation.upgrades import (
     v1003_to_v1004,
     v1004_to_v1005,
     v1005_to_v1006,
+    v1006_to_v1007,
 )
 from interaktiv.translation.upgrades.v1000_to_v1001 import (
     MAPPING_RECORD,
@@ -394,7 +395,7 @@ class TestUpgradeV1004ToV1005(TestCase):
         v1004_to_v1005.upgrade(None)
 
         # postcondition
-        self.assertEqual(self.registry[self.record], "")
+        self.assertFalse(self.registry[self.record])
 
     def test_upgrade__keeps_what_is_stored(self):
         # setup
@@ -445,3 +446,49 @@ class TestUpgradeV1005ToV1006(TestCase):
 
         # postcondition
         self.assertEqual(self.registry[key], "profile-a")
+
+
+class TestUpgradeV1006ToV1007(TestCase):
+    layer = INTERAKTIV_TRANSLATION_INTEGRATION_TESTING
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.registry = getUtility(IRegistry)
+        self.profile = f"{ITranslationSettings.__identifier__}.style_profile_id"
+        self.context = f"{ITranslationSettings.__identifier__}.translation_context"
+        # as the records were added before: an empty text is no value, None is of the wrong type
+        self.registry.records[self.profile] = Record(
+            field.TextLine(title="Title A", default="", missing_value="", required=False), "profile-a"
+        )
+        self.registry.records[self.context] = Record(
+            field.Text(title="Title B", default="", missing_value="", required=False), "Context A"
+        )
+
+    def test_upgrade__is_registered_for_the_profile(self):
+        # do it
+        steps = api.portal.get_tool("portal_setup").listUpgrades("interaktiv.translation:default", show_old=True)
+
+        # postcondition
+        self.assertIn(("1006", "1007"), [(step["ssource"], step["sdest"]) for step in steps])
+
+    def test_upgrade__keeps_what_is_stored(self):
+        # do it
+        v1006_to_v1007.upgrade(None)
+
+        # postcondition
+        self.assertEqual(self.registry[self.profile], "profile-a")
+        self.assertEqual(self.registry[self.context], "Context A")
+
+    def test_upgrade__lets_the_records_be_stored_empty(self):
+        # precondition
+        with self.assertRaises(Exception):
+            self.registry[self.profile] = None
+
+        # do it
+        v1006_to_v1007.upgrade(None)
+        self.registry[self.profile] = None
+        self.registry[self.context] = None
+
+        # postcondition
+        self.assertIsNone(self.registry[self.profile])
+        self.assertIsNone(self.registry[self.context])

@@ -219,6 +219,19 @@ class TestStyleProfilesPost(TestCase):
         transaction.begin()
         self.assertEqual(_records().style_profile_id, "profile-id-a")
 
+    def test_patch__accepts_an_emptied_style_profile_id(self):
+        # setup
+        _records().style_profile_id = "profile-id-a"
+        transaction.commit()
+
+        # do it
+        response = self.api_session.patch("/@controlpanels/translation", json={"style_profile_id": None})
+
+        # postcondition
+        self.assertEqual(response.status_code, 204)
+        transaction.begin()
+        self.assertFalse(_records().style_profile_id)
+
     def test_get__names_the_widget_of_the_style_profile(self):
         # do it
         response = self.api_session.get("/@controlpanels/translation")

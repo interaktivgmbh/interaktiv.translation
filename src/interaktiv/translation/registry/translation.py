@@ -181,8 +181,6 @@ class ITranslationSettings(Interface):
             "languages. With a profile named here, the glossary IDs and style rule IDs above are not sent: "
             "DeepL takes either the profile or the single IDs."
         ),
-        default="",
-        missing_value="",
         required=False,
     )
 
@@ -195,8 +193,6 @@ class ITranslationSettings(Interface):
             "instruct: “Website of a research centre for energy and climate, for scientists and the "
             "public” helps, “translate formally” does not. Instructions belong into the style rules."
         ),
-        default="",
-        missing_value="",
         required=False,
     )
 

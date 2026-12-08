@@ -215,6 +215,11 @@
   of several without the focus of the form. In a project whose form gives the
   first field of a tab the focus on every rendering, the choice took the
   focus from the field typed into.
+- Fix: the control panel could not be saved with an emptied
+  `style_profile_id` or `translation_context` ("Object is of wrong type"):
+  the front end stores an emptied text field as null, and both fields took
+  only an empty text for no value. The upgrade step to profile version 1007
+  renews their records; what is stored is kept.
 
 ## 1.0.0a1 (2026-10-14)
 

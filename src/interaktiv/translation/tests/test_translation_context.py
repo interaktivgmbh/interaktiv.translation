@@ -155,3 +155,16 @@ class TestContextControlPanel(TestCase):
         self.assertEqual(response.status_code, 204)
         transaction.begin()
         self.assertEqual(_records().translation_context, "Context A\nContext B")
+
+    def test_patch__accepts_an_emptied_context(self):
+        # setup
+        _records().translation_context = "Context A"
+        transaction.commit()
+
+        # do it
+        response = self.api_session.patch("/@controlpanels/translation", json={"translation_context": None})
+
+        # postcondition
+        self.assertEqual(response.status_code, 204)
+        transaction.begin()
+        self.assertFalse(_records().translation_context)
