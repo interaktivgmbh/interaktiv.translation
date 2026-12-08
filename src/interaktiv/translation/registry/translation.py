@@ -88,6 +88,8 @@ class ITranslationSettings(Interface):
         ],
     )
 
+    # a choice of several that does not take the focus of the form (see docs/decisions.md)
+    directives.widget("target_languages", frontendOptions={"widget": "translation_choices"})
     target_languages = schema.List(
         title=_("Offered target languages"),
         description=_(
@@ -124,6 +126,7 @@ class ITranslationSettings(Interface):
         required=False,
     )
 
+    directives.widget("target_variants", frontendOptions={"widget": "translation_choices"})
     target_variants = schema.List(
         title=_("Language variants"),
         description=_(

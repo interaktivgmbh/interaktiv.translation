@@ -210,6 +210,11 @@
   or with glossary and style rules. It is the first that is left out when
   DeepL refuses a request. The upgrade step to profile version 1006 adds the
   record.
+- The control panel names a widget for `target_languages` and
+  `target_variants` (`translation_choices`): the front end shows its choice
+  of several without the focus of the form. In a project whose form gives the
+  first field of a tab the focus on every rendering, the choice took the
+  focus from the field typed into.
 
 ## 1.0.0a1 (2026-10-14)
 

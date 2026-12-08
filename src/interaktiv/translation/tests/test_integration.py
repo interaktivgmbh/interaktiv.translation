@@ -1732,6 +1732,19 @@ class TestControlPanels(TestCase):
         transaction.begin()
         self.assertFalse(_records().api_key)
 
+    def test_volto_panel__names_the_widget_of_the_choices_of_several(self):
+        # do it
+        response = self.api_session.get("/@controlpanels/translation")
+
+        # postcondition
+        properties = response.json()["schema"]["properties"]
+        for name in ("target_languages", "target_variants"):
+            field = properties[name]
+            self.assertEqual(field["widgetOptions"]["frontendOptions"]["widget"], "translation_choices")
+            # what the standard widget of the front end needs is still told
+            self.assertEqual(field["type"], "array")
+            self.assertIn("vocabulary", field["items"])
+
     def test_volto_panel__names_the_widget_of_the_api_key(self):
         # do it
         response = self.api_session.get("/@controlpanels/translation")

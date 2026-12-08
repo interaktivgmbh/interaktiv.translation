@@ -309,6 +309,17 @@ glossary are what the site asked for.
 
 ## Services and the control panel
 
+**The choices of several name a widget of their own that drops the focus**
+(`translation_choices` for `target_languages` and `target_variants`). Volto's
+widget for a choice of several is mounted anew on every rendering of the form
+and takes the focus when the form says it has it. Volto says so only after a
+tab change or a change of that field; a project that overrides the form with
+an older one (seen: a copy of Volto 15 in a Volto 16 project) says so for the
+first field of a tab on every rendering, and typing into any other field
+jumped to "Offered target languages". The widget shows Volto's choice as it
+is and does not pass the focus on. A front end without the widget shows the
+standard one.
+
 **`POST @translate` switches CSRF protection off for its request.**
 `plone.protect` guards writes made during a request it cannot tie to a form
 token, and a REST client has none: without this the store runs, answers
